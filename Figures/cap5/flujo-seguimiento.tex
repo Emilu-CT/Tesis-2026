@@ -1,0 +1,23 @@
+% Figura del Capítulo 5: flujo de un evento de seguimiento, desde Vuforia hasta la vista.
+\begin{tikzpicture}[
+    paso/.style={draw, rounded corners=2pt, minimum height=1.0cm, text width=2.35cm,
+                 align=center, font=\scriptsize, fill=black!6},
+    flecha/.style={-{Latex[length=2mm]}, thick}
+]
+    \node[paso, fill=black!14] (vuf) {Vuforia Engine\\ \textit{marcador en cuadro}};
+    \node[paso, right=0.45cm of vuf] (vtp) {VuforiaTrackable\-Provider};
+    \node[paso, right=0.45cm of vtp] (pue) {PuenteTrackable\-Channel};
+    \node[paso, right=0.45cm of pue] (can) {TrackableEvent\-ChannelSO};
+    \node[paso, below=1.0cm of can] (tar) {ControladorTarget\-Casa};
+    \node[paso, left=0.45cm of tar] (lec) {ControladorLeccion\-NivelN};
+    \node[paso, left=0.45cm of lec] (vis) {VistaPanel\-LeccionN};
+    \node[paso, left=0.45cm of vis] (casa) {Casa 3D\\ y su estado};
+
+    \draw[flecha] (vuf) -- (vtp);
+    \draw[flecha] (vtp) -- (pue);
+    \draw[flecha] (pue) -- (can);
+    \draw[flecha] (can) -- (tar);
+    \draw[flecha] (tar) -- (lec);
+    \draw[flecha] (lec) -- (vis);
+    \draw[flecha] (lec.south) |- ++(0,-0.45) -| (casa.south);
+\end{tikzpicture}

@@ -1,0 +1,25 @@
+% Figura del Capítulo 5: fases de la lección del Nivel 1 (máquina de estados).
+\begin{tikzpicture}[
+    fase/.style={draw, rounded corners=6pt, minimum height=0.9cm, minimum width=2.0cm,
+                 align=center, font=\small, fill=black!6},
+    flecha/.style={-{Latex[length=2mm]}, thick},
+    rotulo/.style={font=\scriptsize, align=center}
+]
+    \node[fase] (tool) {Tooltips};
+    \node[fase, right=0.7cm of tool] (esp) {Espera};
+    \node[fase, right=0.7cm of esp] (intro) {Intro};
+    \node[fase, right=0.7cm of intro] (clase) {Clase};
+    \node[fase, below=1.5cm of clase] (obj) {Objeto};
+    \node[fase, left=0.7cm of obj] (comp) {Completar};
+    \node[fase, left=0.7cm of comp] (cierre) {Cierre};
+
+    \draw[flecha] (tool) -- (esp);
+    \draw[flecha] (esp) -- node[rotulo, above] {marcador\\visto} (intro);
+    \draw[flecha] (intro) -- (clase);
+    \draw[flecha] (clase) -- node[rotulo, right] {Instanciar} (obj);
+    \draw[flecha] (obj) -- (comp);
+    \draw[flecha] (comp) -- node[rotulo, above] {ejercicios\\resueltos} (cierre);
+
+    \node[rotulo, below=0.35cm of obj, text width=7cm] (nota)
+        {Si se pierde el marcador, el objeto se oculta y la fase se conserva;\\ al volver a verlo, la lección continúa en el mismo punto.};
+\end{tikzpicture}

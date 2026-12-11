@@ -1,0 +1,40 @@
+% Figura del Capítulo 5: conceptos de POO que resultaron más difíciles.
+% Datos: encuesta a estudiantes, 167 respuestas, selección múltiple.
+% Fuente de las cifras: Borrador-Articulo/tablas/encuesta.csv (análisis propio).
+\begin{tikzpicture}
+    \begin{axis}[
+        xbar,
+        width=11cm,
+        height=7.2cm,
+        xmin=0, xmax=60,
+        xlabel={Estudiantes que lo señalaron (\%)},
+        ytick={1,2,3,4,5,6,7,8},
+        yticklabels={
+            Clases y objetos,
+            Teoría en código,
+            Encapsulamiento,
+            Herencia,
+            Comportamiento del programa,
+            Relación entre objetos,
+            Abstracción,
+            Polimorfismo
+        },
+        ymin=0.4, ymax=8.6,
+        bar width=9pt,
+        axis x line*=bottom,
+        axis y line*=left,
+        tick label style={font=\small},
+        label style={font=\small},
+        nodes near coords,
+        nodes near coords align={horizontal},
+        every node near coord/.append style={font=\footnotesize},
+        /pgf/number format/use comma,
+        /pgf/number format/fixed,
+        /pgf/number format/precision=1
+    ]
+        \addplot[fill=black!45, draw=black!70] coordinates {
+            (30.5,1) (30.5,2) (32.3,3) (32.3,4)
+            (33.5,5) (38.3,6) (40.7,7) (47.3,8)
+        };
+    \end{axis}
+\end{tikzpicture}

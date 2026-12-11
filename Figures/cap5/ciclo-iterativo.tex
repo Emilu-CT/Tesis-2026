@@ -1,0 +1,29 @@
+% Figura del Capítulo 5: ciclo de trabajo iterativo e incremental.
+% Se incluye con \input{Figures/cap5/ciclo-iterativo} dentro de un entorno figure.
+\begin{tikzpicture}[
+    etapa/.style={draw, rounded corners=3pt, minimum width=3.6cm,
+                  minimum height=1.4cm, align=center, font=\small,
+                  fill=black!6},
+    externo/.style={draw, dashed, rounded corners=3pt, minimum width=3.2cm,
+                    minimum height=1.2cm, align=center, font=\small},
+    flecha/.style={-{Latex[length=2.5mm]}, thick},
+    rotulo/.style={font=\footnotesize, align=center}
+]
+    % --- Ciclo de una iteración ---
+    \node[etapa] (disenar) {\textbf{Diseñar}\\ \footnotesize contenido y maquetas};
+    \node[etapa, right=2.2cm of disenar] (construir) {\textbf{Construir}\\ \footnotesize incremento en Unity};
+    \node[etapa, below=1.8cm of construir] (probar) {\textbf{Probar}\\ \footnotesize editor y teléfono};
+    \node[etapa, below=1.8cm of disenar] (revisar) {\textbf{Revisar}\\ \footnotesize reunión de avance};
+
+    \draw[flecha] (disenar) -- (construir);
+    \draw[flecha] (construir) -- (probar);
+    \draw[flecha] (probar) -- (revisar);
+    \draw[flecha] (revisar) -- node[rotulo, left] {observaciones\\y ajustes} (disenar);
+
+    % --- Entrada y salida del ciclo ---
+    \node[externo, left=1.6cm of disenar] (entrada) {Diagnóstico y\\conceptos de POO};
+    \node[externo, left=1.6cm of revisar] (salida) {Prueba piloto y\\sesión oficial};
+
+    \draw[flecha] (entrada) -- (disenar);
+    \draw[flecha] (revisar) -- node[rotulo, above] {aprobado} (salida);
+\end{tikzpicture}

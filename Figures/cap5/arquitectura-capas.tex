@@ -1,0 +1,22 @@
+% Figura del Capítulo 5: arquitectura por capas del prototipo con marcador.
+\begin{tikzpicture}[
+    capa/.style={draw, rounded corners=2pt, minimum width=9.2cm, minimum height=1.05cm,
+                 align=left, font=\small, text width=8.9cm, inner sep=4pt},
+    lateral/.style={draw, rounded corners=2pt, minimum width=2.6cm, align=center,
+                    font=\small, text width=2.4cm, fill=black!6},
+    flecha/.style={-{Latex[length=2mm]}, thick}
+]
+    \node[capa, fill=black!4] (ui) {\textbf{Interfaz (UI)}\\ \footnotesize Vistas con UI Toolkit: portada, menú de niveles, panel de lección, efectos visuales};
+    \node[capa, fill=black!8, below=0.35cm of ui] (ses) {\textbf{Sesión}\\ \footnotesize Controladores de lección por nivel (máquina de fases) y secuencias de pasos};
+    \node[capa, fill=black!4, below=0.35cm of ses] (int) {\textbf{Interacción}\\ \footnotesize Abstracción de seguimiento y lógica de cada nivel (casas, piezas, instancias)};
+    \node[capa, fill=black!8, below=0.35cm of int] (dat) {\textbf{Eventos y datos}\\ \footnotesize Canal de eventos de seguimiento y contenido editable (pasos, preguntas, código)};
+    \node[capa, fill=black!14, below=0.35cm of dat] (sdk) {\textbf{Biblioteca de RA}\\ \footnotesize Vuforia Engine: reconocimiento de los marcadores impresos};
+
+    \foreach \a/\b in {ui/ses, ses/int, int/dat, dat/sdk}
+        \draw[flecha] (\a.south) -- (\b.north);
+
+    \node[lateral, right=0.6cm of int, minimum height=6.2cm, yshift=0cm] (tel)
+        {\textbf{Telemetría}\\[2pt] \footnotesize transversal:\\ registro de eventos y métricas por nivel};
+    \draw[flecha] (ses.east) -- (ses.east -| tel.west);
+    \draw[flecha] (int.east) -- (tel.west);
+\end{tikzpicture}

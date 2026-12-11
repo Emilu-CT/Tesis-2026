@@ -1,25 +1,1225 @@
 % TÍTULO CENTRADO
 \setcounter{chapter}{5}
-\setcounter{section}{0} 
+\setcounter{section}{0}
+% Los capítulos no usan \chapter, así que los contadores de figuras y tablas
+% no se reinician solos. Sin estas dos líneas la primera tabla no sería la 5.1.
+\setcounter{figure}{0}
+\setcounter{table}{0}
 {\centering
 {\large\bfseries CAPÍTULO 5}\par\vspace{0.3cm}
 {\Large\bfseries DESARROLLO E INGENIERÍA DE SOFTWARE}\par}
 \vspace{1cm}
 \addcontentsline{toc}{chapter}{5. CAPÍTULO 5: DESARROLLO E INGENIERÍA DE SOFTWARE}
 
+% ==========================================================================
+% ESTADO DEL CAPÍTULO (16-nov-2026)
+%   Etapa 1 (redactada): introducción, 5.1, 5.2 y 5.3.
+%   Etapa 2 (redactada el 10-dic): 5.4 Prototipo 1, con marcador.
+%   Etapa 3 (pendiente): 5.5 Prototipo 2, sin marcador.
+% Este archivo todavía no se compiló: revisar figuras TikZ y tablas al hacerlo.
+% Lo que falta completar está marcado con \pendiente{...} y sale en rojo.
+% ==========================================================================
+
+%Párrafo introductorio
+Este capítulo describe el proceso de ingeniería seguido para construir los dos
+prototipos de Realidad Aumentada del presente trabajo: \textit{ARCode Frame},
+que ancla los objetos tridimensionales sobre marcadores impresos, y
+\textit{ARCode Vision}, que los ancla sobre superficies del entorno sin
+necesidad de marcador. El capítulo sigue el orden en que se tomaron las
+decisiones: primero se identifican las dificultades de los estudiantes, luego
+se delimitan los conceptos de POO que abordan los prototipos, después se
+justifican las herramientas de desarrollo y, finalmente, se documenta la
+construcción de cada prototipo en el orden en que fueron desarrollados.
+
+Para el desarrollo se adoptó un modelo iterativo e incremental con prototipado
+evolutivo. De acuerdo con \textcite{Pressman2010}, los modelos evolutivos son
+iterativos y permiten desarrollar versiones cada vez más completas del
+software; por su parte, \textcite{Sommerville2011} señala que el desarrollo
+incremental resulta adecuado cuando los requerimientos cambian durante el
+proceso, porque cada versión se expone a la valoración de quienes la usan. Se
+eligió este modelo por tres razones. En primer lugar, los requerimientos
+pedagógicos no estaban cerrados al inicio: qué concepto mostrar en cada nivel
+y cómo representarlo con un objeto tridimensional solo podía decidirse
+viéndolo funcionar. En segundo lugar, el comportamiento de la Realidad
+Aumentada depende del dispositivo y del entorno físico, de modo que cada
+avance debía probarse en un teléfono real antes de continuar. En tercer lugar,
+el equipo estuvo conformado por dos personas, lo que hacía innecesaria una
+metodología con roles y ceremonias formales.
+
+Cada incremento correspondió a un nivel de la aplicación y cada iteración
+recorrió las cuatro actividades que muestra la Figura \ref{fig:5.1}. El
+trabajo se repartió por especialidad: una persona estuvo a cargo de la
+programación y del modelado tridimensional, y la otra del diseño de la
+interfaz, del contenido pedagógico y de las pruebas. La programación se
+realizó con ayuda de un asistente basado en inteligencia artificial, como se
+detalla en la sección de herramientas.
+
+Desde finales de julio de 2026 los autores mantuvieron reuniones breves de
+seguimiento por videollamada, generalmente por la noche y varias veces por
+semana, en las que se mostraban los avances, se resolvían dudas de diseño y
+se acordaban los siguientes pasos; su frecuencia se ajustó a la
+disponibilidad de ambos. Cada nueva compilación se probaba en un teléfono y
+los defectos encontrados se reportaban por mensajes de voz que describían
+dónde ocurría el problema, cómo reproducirlo y cuál era el comportamiento
+esperado. Los avances se presentaron periódicamente al tutor, de forma
+presencial o virtual, entre otras fechas el 26 de agosto, el 3 y el 30 de
+septiembre y el 20 de octubre de 2026, y en dos ocasiones a la Mgs. Leticia
+Blanco, docente de la asignatura, el 3 de septiembre y el 12 de octubre.
+Antes de la prueba piloto, dos personas probaron además los prototipos de
+manera informal. Las decisiones de diseño se registraron en una bitácora,
+las maquetas de la interfaz se elaboraron antes de programar cada pantalla y
+el código de cada prototipo se mantuvo en un repositorio de control de
+versiones independiente.
+
+\begin{figure}[H]
+    \centering
+    \input{Figures/cap5/ciclo-iterativo}
+    \caption{Ciclo de trabajo iterativo e incremental seguido en el desarrollo.}
+    \label{fig:5.1}
+    \fuente{Elaboración propia}
+\end{figure}
+
+
+% ==========================================================================
 \section{Identificación de dificultades}
+% ==========================================================================
+El primer objetivo específico de este trabajo es identificar las dificultades
+de los estudiantes en el aprendizaje de la Programación Orientada a Objetos.
+Su cumplimiento es el punto de partida del desarrollo, porque de esas
+dificultades se derivan las decisiones de diseño de los prototipos. Se
+recurrió a tres fuentes: la literatura, entrevistas a docentes de la
+asignatura y una encuesta a estudiantes. En esta sección se presenta la
+síntesis que orientó el diseño; el análisis detallado de las entrevistas y de
+la encuesta se desarrolla en el Capítulo 6.
+
+\subsection{Dificultades reportadas en la literatura}
+Los estudios revisados coinciden en que la dificultad es principalmente
+conceptual. \textcite{Batiha2023} señalan que los estudiantes experimentan
+una alta carga cognitiva frente a los contenidos de la POO;
+\textcite{Shmallo2025} identifican múltiples errores y nociones equívocas
+sobre las bases del paradigma; \textcite{Abbasi2021} confirman que esas
+nociones erróneas persisten en prácticamente todos sus componentes
+fundamentales; y \textcite{Quirino2024} reportan que más de la mitad de su
+muestra no logra comprender el paradigma ni sus pilares esenciales.
+
+\subsection{Dificultades observadas por los docentes}
+Se entrevistó a seis docentes de la asignatura Introducción a la Programación
+con el guion semiestructurado del Anexo \ref{anexo:entrevista_docentes}. La
+Tabla \ref{tab:5.1} resume sus respuestas sobre los contenidos de POO; los
+docentes se identifican con un código para resguardar su identidad.
+
+{\small
+\begin{longtable}{|p{1.3cm}|p{5.4cm}|p{2.9cm}|p{3.6cm}|}
+  \hline
+  \textbf{Docente} & \textbf{Lo que más confunde en POO} &
+  \textbf{Origen principal de la dificultad} &
+  \textbf{Herramientas visuales que ha usado} \\ \hline
+  \endhead
+
+  D1 & La diferencia entre clase y objeto; identificar clases, atributos,
+  métodos y parámetros al diseñar una solución & Implementación en código &
+  Scratch y PSeInt; despiertan curiosidad \\ \hline
+
+  D2 & Herencia y polimorfismo & Comprensión conceptual &
+  Solo el entorno BlueJ; el tiempo de clase no alcanza para más \\ \hline
+
+  D3 & Entender qué es un objeto y cómo se representa &
+  Ambas por igual & Ninguna; solo animaciones de algoritmos \\ \hline
+
+  D4 & La copia y las referencias a objetos; el encapsulamiento &
+  Falta de práctica al implementar &
+  Programino y un laboratorio virtual, limitados a programación estructurada \\ \hline
+
+  D5 & Conceptualizar el objeto; dividir un problema en clases &
+  Comprensión conceptual & Diagramas; considera que el gráfico siempre ayuda \\ \hline
+
+  D6 & El cambio de paradigma al introducir objetos &
+  Implementación en código & Ninguna \\ \hline
+
+  \noalign{\vspace{6pt}}
+  \caption{Síntesis de las entrevistas a docentes sobre la enseñanza de POO.}
+  \label{tab:5.1} \\
+\end{longtable}
+}
+\vspace{-1.6em}
+\fuente{Elaboración propia a partir de las entrevistas}
+
+De las entrevistas se desprenden cuatro coincidencias. La primera es que
+entender qué es un objeto y cómo se relaciona con su clase aparece como la
+confusión central en tres de las seis entrevistas, y una cuarta la vincula
+con el manejo de las referencias a objetos. La segunda es la falta de
+práctica: varios docentes describen que los estudiantes observan cómo se
+resuelve un ejercicio, pero no llegan a resolverlo por su cuenta. La tercera
+es la masividad de los grupos, de entre 200 y 260 estudiantes, que impide el
+seguimiento individual y la retroalimentación oportuna. La cuarta es el
+escaso uso de herramientas visuales y que las pocas que se emplean están
+orientadas a la programación estructurada, no a la orientada a objetos.
+
+\subsection{Dificultades percibidas por los estudiantes}
+La encuesta se aplicó en línea y obtuvo 167 respuestas: 121 de estudiantes
+que ya habían cursado materias relacionadas con POO y 46 de estudiantes que
+aún no lo habían hecho. \pendiente{indicar las fechas de aplicación y a qué
+grupos o materias se difundió la encuesta} Más de la mitad de los encuestados
+(55,7~\%) calificó el aprendizaje de POO con 4 o 5 en una escala de dificultad
+de 1 a 5. La Figura \ref{fig:5.2} muestra los conceptos que señalaron como
+más difíciles.
+
+\begin{figure}[H]
+    \centering
+    \input{Figures/cap5/encuesta-conceptos}
+    \caption{Conceptos de POO que los estudiantes señalaron como más
+    difíciles (167 respuestas; se podía marcar más de uno).}
+    \label{fig:5.2}
+    \fuente{Elaboración propia a partir de la encuesta}
+\end{figure}
+
+Tres resultados de la encuesta influyeron en el diseño. Primero, la
+dificultad no se limita a la teoría: el 47,9~\% indicó que comprender la
+teoría e implementar el código le resultaron igual de complicados, el
+38,3~\% que lo más complicado fue implementar y solo el 13,8~\% que fue
+comprender la teoría. Segundo, los recursos que más habrían ayudado son los
+ejercicios prácticos (64,1~\%) y la retroalimentación inmediata (48,5~\%), por
+encima de las simulaciones interactivas (41,3~\%) y de las herramientas
+tridimensionales (18,0~\%). Tercero, la disposición hacia lo visual es
+favorable: el 60,5~\% considera que visualizar objetos e interacciones de
+manera gráfica facilitaría la comprensión, y el 65,9~\% afirma que le
+gustaría usar una herramienta de visualización interactiva o de Realidad
+Aumentada.
+
+\subsection{Implicaciones para el diseño de los prototipos}
+La Tabla \ref{tab:5.2} relaciona cada dificultad identificada con la decisión
+de diseño que se tomó para atenderla. Estas decisiones son comunes a los dos
+prototipos.
+
+{\small
+\begin{longtable}{|p{4.2cm}|p{2.6cm}|p{6.8cm}|}
+  \hline
+  \textbf{Dificultad identificada} & \textbf{Fuente} &
+  \textbf{Decisión de diseño} \\ \hline
+  \endhead
+
+  Confusión entre clase y objeto & Entrevistas y literatura &
+  El primer nivel se dedica por completo a esa relación: la clase se presenta
+  como una plantilla y el objeto como el modelo tridimensional que aparece al
+  instanciarla. \\ \hline
+
+  Distancia entre el concepto y su implementación & Entrevistas y encuesta &
+  Cada nivel incluye una pestaña con el código Java de la clase, y cada
+  acción sobre el objeto resalta la línea de código que se ejecuta. \\ \hline
+
+  Falta de práctica: el estudiante observa pero no hace & Entrevistas &
+  El estudiante debe ejecutar los métodos sobre el objeto y resolver
+  ejercicios de completar el código para poder avanzar; un nivel no se da por
+  terminado solo con leer. \\ \hline
+
+  Grupos masivos sin retroalimentación individual & Entrevistas y encuesta &
+  La aplicación funciona de forma autónoma en el teléfono de cada estudiante
+  y responde de inmediato a cada ejercicio, con notas de ayuda en pantalla. \\ \hline
+
+  Alta carga cognitiva de los contenidos & Literatura &
+  Las lecciones se dividen en pasos breves y todos los conceptos se explican
+  sobre un único objeto conocido, una casa, para no sumar un dominio nuevo en
+  cada nivel. \\ \hline
+
+  Herramientas visuales escasas y orientadas a programación estructurada &
+  Entrevistas & Los prototipos se centran exclusivamente en conceptos de POO
+  y los representan con un objeto que el estudiante puede manipular. \\ \hline
+
+  Preferencia por la práctica antes que por lo visual & Encuesta &
+  Los prototipos se conciben como apoyo a la práctica y no como sustituto de
+  ella; por eso combinan la visualización con ejercicios. \\ \hline
+
+  \noalign{\vspace{6pt}}
+  \caption{Dificultades identificadas y decisiones de diseño derivadas.}
+  \label{tab:5.2} \\
+\end{longtable}
+}
+\vspace{-1.6em}
+\fuente{Elaboración propia}
+
+
+% ==========================================================================
 \section{Selección de conceptos de POO para entornos visuales}
+% ==========================================================================
+El segundo objetivo específico consiste en identificar los conceptos
+fundamentales de POO que pueden abordarse en entornos visuales. Los conceptos
+seleccionados corresponden a los fundamentos desarrollados en el Capítulo 2 a
+partir de \textcite{Wiener2000} y de \textcite{Barnes2013}, texto guía de la
+asignatura, y se organizan en cuatro niveles de complejidad creciente.
+
+La selección siguió dos criterios. El primero fue la correspondencia con los
+tres primeros capítulos del texto guía \parencite{Barnes2013}, dedicados a
+los objetos y las clases, a la definición de clases y a la interacción entre
+objetos, que constituyen el contenido con el que los estudiantes se inician en el paradigma. El segundo
+fue la progresión: cada nivel debía apoyarse en el anterior sin saltos
+bruscos de complejidad. Por esta razón se evitó que los primeros niveles
+exigieran manejar varios marcadores a la vez, y la composición de la casa a
+partir de varias clases se reservó para los niveles finales. Conceptos como
+la herencia y el polimorfismo, que el texto guía desarrolla en capítulos
+posteriores, quedaron fuera del alcance de los prototipos.
+\pendiente{confirmar en el texto guía los títulos de sus capítulos 1 a 3 y en
+qué capítulo se introducen la herencia y el polimorfismo}
+
+\subsection{Conceptos abordados y su representación}
+Todos los conceptos se representan sobre un mismo objeto: una casa y las
+partes que la componen. La Tabla \ref{tab:5.3} detalla, para cada nivel, los
+conceptos que aborda, la forma en que se hacen visibles en Realidad Aumentada
+y la actividad práctica que los acompaña.
+
+{\small
+\begin{longtable}{|p{1.0cm}|p{3.3cm}|p{5.3cm}|p{3.5cm}|}
+  \hline
+  \textbf{Nivel} & \textbf{Conceptos} &
+  \textbf{Representación en Realidad Aumentada} &
+  \textbf{Actividad práctica} \\ \hline
+  \endhead
+
+  1 & Clase y objeto; atributos; métodos que modifican y que consultan el
+  estado &
+  La clase \texttt{Casa} es la plantilla y el objeto es la casa
+  tridimensional que aparece al instanciarla. El atributo \texttt{luzON} se
+  observa en la luz de la casa, que cambia al ejecutar \texttt{encenderLuz()}
+  y \texttt{apagarLuz()}; \texttt{obtenerEstado()} lo consulta sin
+  modificarlo. &
+  Completar la declaración del atributo y el cuerpo de un método. \\ \hline
+
+  2 & Constructor; parámetros formales y actuales; variables locales;
+  asignación; instancias e identidad &
+  Antes de instanciar, el estudiante define los valores que recibe el
+  constructor: el color de las paredes y la rotación de la casa. Luego crea
+  hasta cinco casas; cada una recibe una identidad propia y conserva su
+  estado de manera independiente. &
+  Completar el atributo, el parámetro formal, la variable local y la
+  asignación del constructor. \\ \hline
+
+  3 & Abstracción; modularización &
+  Se muestra una casa cuyo método \texttt{encenderLuz()} también abre la
+  puerta, para evidenciar que cada método debe encargarse de una sola tarea.
+  Después la casa se presenta compuesta por clases independientes: pared,
+  techo, puerta, ventana, grada y foco. &
+  Responder cuántas clases componen la clase \texttt{Casa}. \\ \hline
+
+  4 & Objetos que forman parte de otros objetos; objetos que crean objetos;
+  interacción entre objetos y mensajería &
+  Cada parte de la casa es una clase con sus propios métodos. La casa crea
+  un garaje llamando al constructor de otra clase, y sus métodos invocan a
+  métodos propios (llamada interna) y de otros objetos (llamada externa). &
+  Completar ocho métodos que envían mensajes entre objetos y responder una
+  pregunta final. \\ \hline
+
+  \noalign{\vspace{6pt}}
+  \caption{Conceptos de POO abordados en cada nivel de los prototipos.}
+  \label{tab:5.3} \\
+\end{longtable}
+}
+\vspace{-1.6em}
+\fuente{Elaboración propia}
+
+\subsection{Evolución de la selección durante el desarrollo}
+La distribución de la Tabla \ref{tab:5.3} es el resultado de varias
+iteraciones. La Tabla \ref{tab:5.4} resume los cambios registrados en la
+bitácora de diseño. Los más relevantes fueron dos. El primero fue reemplazar
+el parámetro del constructor: la primera versión usaba el número de pisos de
+la casa, que resultó complejo de representar a escala, y se sustituyó por la
+rotación. El segundo fue la reorganización final de los temas. A partir de
+las observaciones de la Mgs. Leticia Blanco, docente de la asignatura, quien
+señaló que la abstracción y la modularización estaban tratadas de forma
+incompleta, se trasladaron las instancias y la identidad al segundo nivel y
+se reunieron la abstracción y la modularización en el tercero.
+
+{\small
+\begin{longtable}{|p{2.6cm}|p{11.0cm}|}
+  \hline
+  \textbf{Iteración} & \textbf{Cambios en la selección y distribución de
+  conceptos} \\ \hline
+  \endhead
+
+  Primera & Tres niveles. El segundo trataba constructores, parámetros y
+  asignación, con el número de pisos como parámetro. El tercero reunía
+  abstracción, modularización e interacción entre objetos. \\ \hline
+
+  Segunda & Se pasa a cuatro niveles. El parámetro del constructor cambia de
+  pisos a rotación. Se agregan las variables locales al segundo nivel. \\ \hline
+
+  Tercera & Se incorpora la identidad de los objetos con nombres
+  predeterminados. El cuarto nivel incluye objetos que crean objetos y la
+  mensajería, con la creación del garaje como ejemplo. \\ \hline
+
+  Cuarta y quinta & Se revisan las definiciones y la redacción de los
+  conceptos. Se añade una actividad de completar el código en todos los
+  niveles. \\ \hline
+
+  Revisión del tutor & El tutor aprueba el prototipo con marcador con dos
+  correcciones en la redacción de los conceptos (30 de septiembre). \\ \hline
+
+  Reorganización final & Por observación de la Mgs. Leticia Blanco (12 de
+  octubre), las instancias y la identidad pasan al segundo nivel; el tercero
+  queda con abstracción y modularización, y el cuarto con objetos que crean
+  objetos, interacción y mensajería. \\ \hline
+
+  \noalign{\vspace{6pt}}
+  \caption{Evolución de la selección de conceptos a lo largo de las
+  iteraciones.}
+  \label{tab:5.4} \\
+\end{longtable}
+}
+\vspace{-1.6em}
+\fuente{Elaboración propia a partir de la bitácora de diseño}
+
+\subsection{Relación con los trabajos previos}
+Los trabajos previos de Realidad Aumentada aplicada a la POO se concentran en
+conceptos posteriores a los de este trabajo. El tutorial de \textcite{kar2022}
+cubre la creación de clases, la herencia y el polimorfismo, y el de
+\textcite{Hang2023} cubre la herencia, el polimorfismo y el encapsulamiento.
+Los prototipos de este trabajo, en cambio, se detienen en los conceptos
+iniciales, que según las entrevistas de la sección anterior son los que
+generan la primera confusión en la asignatura.
+
+
+% ==========================================================================
 \section{Selección de herramientas de desarrollo}
-\section{Desarrollo del Prototipo 1: Realidad Aumentada Sin Marcador}
+% ==========================================================================
+La selección de herramientas se hizo en tres pasos: primero el entorno de
+desarrollo, luego la biblioteca de Realidad Aumentada de cada prototipo y,
+por último, las herramientas de apoyo. En todos los casos se indica la
+alternativa que se descartó y el motivo.
+
+\subsection{Entorno de desarrollo: motor gráfico frente a tecnologías web}
+La primera decisión fue construir aplicaciones nativas con un motor gráfico
+o aplicaciones web que se ejecutan en el navegador. El equipo contaba con
+experiencia previa en ambos enfoques, por lo que la decisión se tomó con los
+siguientes criterios, derivados de las necesidades del estudio:
+
+\begin{itemize}
+    \item Seguimiento estable de marcadores impresos, requerido por el
+          primer prototipo.
+    \item Detección de superficies del entorno, requerida por el segundo
+          prototipo.
+    \item Funcionamiento sin conexión a internet, porque las aulas donde se
+          aplicarían las pruebas no garantizan conectividad.
+    \item Madurez y soporte de la tecnología, para que los prototipos se
+          comporten de forma predecible en los teléfonos de los estudiantes.
+\end{itemize}
+
+La Tabla \ref{tab:5.5} compara las alternativas consideradas.
+
+{\small
+\begin{longtable}{|p{2.9cm}|p{2.6cm}|p{2.6cm}|p{5.1cm}|}
+  \hline
+  \textbf{Alternativa} & \textbf{Seguimiento de marcadores} &
+  \textbf{Detección de superficies} & \textbf{Madurez y observaciones} \\ \hline
+  \endhead
+
+  Unity con bibliotecas nativas de RA &
+  Sí, mediante Vuforia Engine &
+  Sí, mediante AR Foundation y ARCore &
+  Bibliotecas con soporte oficial de sus fabricantes
+  \parencite{VuforiaLibrary2026,UnityARFoundation2026}. La aplicación se
+  instala en el teléfono y funciona sin conexión. \\ \hline
+
+  AR.js &
+  Sí, marcadores e imágenes &
+  No &
+  Biblioteca web que ofrece seguimiento de marcadores, seguimiento de
+  imágenes y RA basada en ubicación; no incluye detección de superficies
+  \parencite{ARjs2026}. \\ \hline
+
+  MindAR &
+  Sí, imágenes &
+  No &
+  Biblioteca web de seguimiento de imágenes y de rostros que depende de
+  bibliotecas externas de gráficos y de aprendizaje automático
+  \parencite{MindAR2026}. En la experiencia previa del equipo, el objeto
+  vibraba sobre el marcador. \\ \hline
+
+  WebXR Device API &
+  No incluido en los módulos estables &
+  Parcial y dependiente del navegador &
+  La documentación la cataloga como tecnología experimental
+  \parencite{MDNWebXR2026} y el módulo que permite ubicar objetos sobre
+  superficies se encuentra en estado de borrador \parencite{W3CHitTest2022}. \\ \hline
+
+  \noalign{\vspace{6pt}}
+  \caption{Comparación entre el desarrollo con motor gráfico y las
+  alternativas web de Realidad Aumentada.}
+  \label{tab:5.5} \\
+\end{longtable}
+}
+\vspace{-1.6em}
+\fuente{Elaboración propia}
+
+Se optó por el motor gráfico Unity. Las alternativas web no cubrían por sí
+solas las dos modalidades que el estudio necesita comparar: las bibliotecas
+de seguimiento de imágenes no detectan superficies, y la interfaz de
+programación que sí lo permite continúa en etapa experimental. A esto se
+suma la experiencia previa del equipo, en la que el seguimiento de imágenes
+en el navegador resultó menos estable que en una aplicación nativa. Unity,
+en cambio, permite construir ambos prototipos en un mismo entorno, lo que
+hizo posible reutilizar la interfaz, el contenido y la mayor parte del
+código entre ellos, y cuenta con documentación y una comunidad amplias. Su
+uso es además consistente con trabajos previos: \textcite{Rizwan2019}
+desarrollaron su aplicación con Unity y Vuforia, y \textcite{kar2022}
+construyeron la suya en Unity.
+
+\subsection{Biblioteca de Realidad Aumentada de cada prototipo}
+Para el prototipo con marcador se eligió Vuforia Engine. El equipo ya había
+trabajado con esta biblioteca con buenos resultados en el reconocimiento de
+imágenes, y permite almacenar la base de datos de marcadores dentro de la
+propia aplicación, de modo que el reconocimiento no depende de un servicio
+en línea \parencite{VuforiaLibrary2026}.
+
+Para el prototipo sin marcador se evaluaron las opciones de la Tabla
+\ref{tab:5.6}. Se eligió AR Foundation junto con el complemento de ARCore.
+La alternativa más cercana, Vuforia Ground Plane, habría permitido conservar
+la misma biblioteca en los dos prototipos, pero se descartó por tres motivos:
+en Android se apoya igualmente en ARCore, por lo que no amplía el conjunto de
+teléfonos compatibles; no expone la geometría de las superficies detectadas,
+necesaria para dibujarlas con el estilo visual de la aplicación; y mantiene
+la dependencia de una licencia propietaria. AR Foundation es la interfaz que
+Unity ofrece para estas funciones \parencite{UnityARFoundation2026} y ARCore
+es la plataforma de Google sobre la que se ejecuta en Android
+\parencite{UnityARCore2026,GoogleARF2026}.
+
+{\small
+\begin{longtable}{|p{3.4cm}|p{2.5cm}|p{3.0cm}|p{4.3cm}|}
+  \hline
+  \textbf{Opción} & \textbf{Costo o cuenta} &
+  \textbf{Acceso a las superficies} & \textbf{Valoración} \\ \hline
+  \endhead
+
+  AR Foundation con ARCore & Gratuito, sin cuenta &
+  Alto: expone cada plano y sus límites &
+  \textbf{Elegida.} Es la opción estándar de Unity. \\ \hline
+
+  Vuforia Ground Plane & Licencia de Vuforia &
+  Bajo: entrega un punto de anclaje, no la geometría &
+  Descartada: depende igualmente de ARCore
+  \parencite{VuforiaGroundPlane2026}. \\ \hline
+
+  Niantic Lightship & Cuenta y servicio &
+  Muy alto: malla y semántica &
+  Descartada: ofrece más de lo necesario y su licencia y continuidad han
+  cambiado. \\ \hline
+
+  ARCore Extensions & Cuenta en la nube & No aplica &
+  Descartada: resuelve anclas compartidas o georreferenciadas, que el estudio
+  no requiere. \\ \hline
+
+  Posicionamiento visual comercial & De pago & Alto &
+  Descartada por su costo. \\ \hline
+
+  Sin RA, con el giroscopio & Ninguno & Ninguno &
+  Descartada: el objeto no queda anclado al entorno. \\ \hline
+
+  \noalign{\vspace{6pt}}
+  \caption{Opciones evaluadas para el prototipo sin marcador.}
+  \label{tab:5.6} \\
+\end{longtable}
+}
+\vspace{-1.6em}
+\fuente{Elaboración propia}
+
+Esta decisión tiene un costo que conviene declarar: los dos prototipos usan
+bibliotecas de Realidad Aumentada distintas. Para limitar su efecto, el
+seguimiento se aisló del resto de la aplicación, como se explica en la
+sección siguiente, de manera que la interfaz, el contenido y la lógica de
+las lecciones son los mismos en ambos. Una segunda consecuencia es que el
+prototipo sin marcador solo funciona en los teléfonos que Google certifica
+como compatibles con ARCore \parencite{GoogleARCoreDevices2026}, mientras
+que el prototipo con marcador no tiene esa restricción.
+
+\subsection{Herramientas de apoyo}
+Para la interfaz se eligió UI Toolkit, el sistema de interfaces de Unity
+basado en documentos de estructura y hojas de estilo
+\parencite{UnityUIToolkit2026}, en lugar del sistema anterior basado en
+lienzos. La razón es que separa la apariencia de la lógica y permite
+compartir una misma hoja de estilos entre todas las pantallas y entre los
+dos prototipos. El resto de las herramientas se resume a continuación:
+
+\begin{itemize}
+    \item \textbf{Figma:} diseño de las maquetas de la interfaz y de los
+          marcadores impresos.
+    \item \textbf{BrickLink Studio:} modelado de la casa tridimensional a
+          partir de piezas de construcción \parencite{BrickLinkStudio2026};
+          el modelo se llevó después a Unity para su adaptación.
+    \item \textbf{Git:} control de versiones, con un repositorio
+          independiente para cada prototipo.
+    \item \textbf{Notion:} bitácora de diseño y registro de las iteraciones.
+    \item \textbf{Python:} procesamiento y análisis de los datos recogidos
+          en las pruebas.
+    \item \textbf{Asistente de programación con inteligencia artificial y
+          MCP for Unity:} el desarrollo se realizó con ayuda de un asistente
+          de programación basado en inteligencia artificial, conectado al
+          editor de Unity mediante MCP for Unity, una extensión que le
+          permite consultar y modificar escenas, componentes y scripts del
+          proyecto. Los autores definieron la arquitectura y el diseño, y
+          probaron cada compilación en dispositivo. Ninguna de estas
+          herramientas forma parte de las aplicaciones entregadas a los
+          estudiantes.
+\end{itemize}
+
+La Tabla \ref{tab:5.7} resume las herramientas y versiones con las que se
+construyó cada prototipo.
+
+{\small
+\begin{longtable}{|p{4.6cm}|p{4.3cm}|p{4.3cm}|}
+  \hline
+  \textbf{Componente} & \textbf{ARCode Frame (con marcador)} &
+  \textbf{ARCode Vision (sin marcador)} \\ \hline
+  \endhead
+
+  Motor gráfico & Unity 6000.5.5f1 & Unity 6000.5.5f1 \\ \hline
+  Biblioteca de RA & Vuforia Engine 11.4.4 &
+  AR Foundation 6.5.0 y ARCore XR Plugin 6.5.0 \\ \hline
+  Canalización de render & Universal Render Pipeline 17.5.0 &
+  Universal Render Pipeline 17.5.0 \\ \hline
+  Interfaz de usuario & UI Toolkit & UI Toolkit \\ \hline
+  Sistema de entrada & Input System 1.19.0 & Input System 1.19.0 \\ \hline
+  Lenguaje de programación & C\# & C\# \\ \hline
+  Plataforma & Android 10 o superior & Android 11 o superior \\ \hline
+  Requisito del teléfono & Cámara & Cámara y compatibilidad con ARCore \\ \hline
+
+  \noalign{\vspace{6pt}}
+  \caption{Herramientas y versiones utilizadas en cada prototipo.}
+  \label{tab:5.7} \\
+\end{longtable}
+}
+\vspace{-1.6em}
+\fuente{Elaboración propia}
+
+
+% ==========================================================================
+% ETAPA 2 — Prototipo 1, con marcador (redactada el 10-dic-2026)
+% Fuentes: código y documentos de Marker, bitácora de diseño, historial de git
+% y Bugs/Bitacora-Bugs.docx (chat de desarrollo transcrito).
+% OJO: en el Capítulo 1 los objetivos específicos 3 y 4 están en el orden
+% inverso (primero sin marcador). Los autores los invertirán.
+% ==========================================================================
+\section{Desarrollo del Prototipo 1: Realidad Aumentada Con Marcador}
+El primer prototipo, \textit{ARCode Frame}, fue el que se construyó primero,
+entre finales de julio y finales de octubre de 2026. En él se definieron la
+arquitectura, la interfaz, el contenido y el modelo tridimensional que luego
+reutilizó el segundo prototipo. Por esa razón, esta sección describe en
+detalle los elementos comunes, y la sección dedicada al prototipo sin marcador
+se concentra en lo que cambió.
+
 \subsection{Selección de librerías de desarrollo}
+La Tabla \ref{tab:5.8} resume las librerías y paquetes del proyecto, con su
+función. Las versiones corresponden al manifiesto de paquetes del proyecto.
+
+{\small
+\begin{longtable}{|p{4.1cm}|p{1.9cm}|p{7.6cm}|}
+  \hline
+  \textbf{Librería o paquete} & \textbf{Versión} & \textbf{Función en el prototipo} \\ \hline
+  \endhead
+
+  Vuforia Engine & 11.4.4 & Reconocimiento de los marcadores impresos y
+  dibujo del video de la cámara como fondo. La base de datos de marcadores se
+  almacena dentro de la aplicación. \\ \hline
+
+  Universal Render Pipeline & 17.5.0 & Canalización de render: materiales,
+  luces (incluida la luz de la casa) y efectos. \\ \hline
+
+  UI Toolkit & módulo de Unity & Toda la interfaz bidimensional: portada, menú
+  de niveles y panel de lección con pestañas. \\ \hline
+
+  Vector Graphics & módulo de Unity & Importación de los íconos en formato
+  vectorial para la interfaz. \\ \hline
+
+  Input System & 1.19.0 & Sistema de entrada del proyecto. \\ \hline
+
+  XR Plug-in Management & 4.7.0 & Infraestructura que Vuforia utiliza para
+  inicializar la cámara y el seguimiento en Android. \\ \hline
+
+  QRCoder & -- & Generación de códigos QR para una de las vías de exportación
+  de datos que se prepararon (ver la sección de telemetría). \\ \hline
+
+  \noalign{\vspace{6pt}}
+  \caption{Librerías y paquetes del prototipo con marcador.}
+  \label{tab:5.8} \\
+\end{longtable}
+}
+\vspace{-1.6em}
+\fuente{Elaboración propia}
+
+Además de las razones expuestas en la sección de herramientas, Vuforia
+Engine ofrece una herramienta de valoración de los marcadores que se utilizó
+para su diseño, como se explica más adelante. Se descartó usar directamente
+los eventos que Vuforia expone en el editor para cada marcador, porque
+obligaban a configurar a mano cada uno y no escalaban a los ocho marcadores
+del cuarto nivel.
+
 \subsection{Requerimientos técnicos y Arquitectura del sistema}
-\subsection{Diseño de Interfaz y experiencia de usuario}
-\subsection{Modelado 3D e implementación de código}
-\subsection{Pruebas técnicas e iteraciones}
-\section{Desarrollo del Prototipo 2: Realidad Aumentada Con Marcador}
-\subsection{Selección de librerías de desarrollo}
-\subsection{Requerimientos técnicos y Arquitectura del sistema}
+\subsubsection{Requerimientos}
+Los requerimientos se derivaron de las decisiones de diseño de la Tabla
+\ref{tab:5.2} y de las necesidades de las pruebas con estudiantes. Las
+Tablas \ref{tab:5.9} y \ref{tab:5.10} presentan los requerimientos
+funcionales y no funcionales.
+
+{\small
+\begin{longtable}{|p{1.3cm}|p{12.3cm}|}
+  \hline
+  \textbf{Código} & \textbf{Requerimiento funcional} \\ \hline
+  \endhead
+  RF01 & Reconocer los marcadores impresos y mostrar sobre ellos el objeto
+  tridimensional correspondiente. \\ \hline
+  RF02 & Solicitar un código de acceso para iniciar la aplicación, de modo que
+  solo pueda usarse durante las sesiones de prueba. \\ \hline
+  RF03 & Registrar el código SIS del estudiante al primer ingreso, con una
+  confirmación antes de guardarlo. \\ \hline
+  RF04 & Presentar cuatro niveles que se desbloquean de forma secuencial desde
+  un menú de niveles. \\ \hline
+  RF05 & Organizar cada nivel en pestañas de lección, interacción y código. \\ \hline
+  RF06 & Permitir ejecutar los métodos del objeto y reflejar de inmediato el
+  cambio de su estado en el modelo tridimensional. \\ \hline
+  RF07 & Resaltar en la pestaña de código la línea correspondiente al método
+  ejecutado. \\ \hline
+  RF08 & Proponer ejercicios de completar el código con retroalimentación
+  inmediata, sin permitir avanzar hasta resolverlos. \\ \hline
+  RF09 & Mostrar indicaciones contextuales y notas de ayuda que orienten al
+  estudiante sobre el siguiente paso. \\ \hline
+  RF10 & Conservar el progreso de la lección cuando se pierde el marcador y
+  continuar en el mismo punto al recuperarlo. \\ \hline
+  RF11 & Registrar las métricas de uso de cada nivel y permitir exportar el
+  registro. \\ \hline
+  RF12 & Permitir volver al menú principal con un diálogo de confirmación. \\ \hline
+  \noalign{\vspace{6pt}}
+  \caption{Requerimientos funcionales del prototipo con marcador.}
+  \label{tab:5.9} \\
+\end{longtable}
+}
+\vspace{-1.6em}
+\fuente{Elaboración propia}
+
+{\small
+\begin{longtable}{|p{1.3cm}|p{12.3cm}|}
+  \hline
+  \textbf{Código} & \textbf{Requerimiento no funcional} \\ \hline
+  \endhead
+  RNF01 & Funcionar en teléfonos Android 10 o superior, en orientación
+  horizontal. \\ \hline
+  RNF02 & Funcionar sin conexión a internet durante toda la sesión. \\ \hline
+  RNF03 & Mantener una animación fluida en teléfonos de gama media. \\ \hline
+  RNF04 & Ofrecer una interfaz en español con un mismo lenguaje visual en todas
+  las pantallas. \\ \hline
+  RNF05 & No almacenar datos personales distintos del código SIS y mantener
+  los registros en el propio teléfono. \\ \hline
+  RNF06 & Aislar la biblioteca de Realidad Aumentada del resto del código, para
+  poder reemplazarla sin modificar la interfaz ni las lecciones. \\ \hline
+  \noalign{\vspace{6pt}}
+  \caption{Requerimientos no funcionales del prototipo con marcador.}
+  \label{tab:5.10} \\
+\end{longtable}
+}
+\vspace{-1.6em}
+\fuente{Elaboración propia}
+
+\subsubsection{Arquitectura}
+Unity no impone una arquitectura de aplicación: su unidad de composición es
+el objeto de escena con sus componentes. En lugar de forzar un esquema de
+aplicación web, se adoptó la combinación que la propia plataforma recomienda
+para sistemas que comparten estado: objetos de datos editables (llamados
+\textit{ScriptableObjects}) como contenedores de contenido y como canales de
+eventos, y una separación entre vista y lógica en la capa de interfaz
+\parencite{UnityScriptableObjects2025}. La Figura \ref{fig:5.3} muestra las
+capas resultantes. El código se organiza en carpetas que corresponden a esas
+capas y, dentro de ellas, por nivel o pantalla; en total, el prototipo tiene
+64 archivos de código en C\#.
+
+\begin{figure}[H]
+    \centering
+    \input{Figures/cap5/arquitectura-capas}
+    \caption{Arquitectura por capas del prototipo con marcador.}
+    \label{fig:5.3}
+    \fuente{Elaboración propia}
+\end{figure}
+
+La decisión central de la arquitectura fue aislar la biblioteca de Realidad
+Aumentada detrás de una interfaz de programación propia,
+\texttt{ITrackableProvider} (Fragmento \ref{lst:5.1}). Solo una clase del
+proyecto, \texttt{VuforiaTrackableProvider}, conoce Vuforia; el resto recibe
+únicamente avisos de que un marcador apareció o se perdió. Esto tuvo tres
+consecuencias: toda la interfaz pudo probarse en el editor sin cámara ni
+marcador, mediante una implementación simulada; agregar un marcador nuevo no
+exige tocar la capa de detección; y, sobre todo, el segundo prototipo pudo
+reemplazar el reconocimiento de marcadores por la detección de superficies
+escribiendo una sola clase nueva. La Figura \ref{fig:5.4} presenta el
+diagrama de clases de este núcleo.
+
+\begin{lstlisting}[caption={Interfaz que aísla la biblioteca de seguimiento.}, label={lst:5.1}]
+public interface ITrackableProvider
+{
+    IReadOnlyList<TrackableInfo> TrackablesActivos { get; }
+    event Action<TrackableInfo> OnTrackableFound;
+    event Action<TrackableInfo> OnTrackableLost;
+    Vector3 ObtenerPosicionMundo(string trackableId);
+    bool EstaActivo(string trackableId);
+}
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{\input{Figures/cap5/clases-seguimiento}}
+    \caption{Diagrama de clases del núcleo de seguimiento y de la lección.}
+    \label{fig:5.4}
+    \fuente{Elaboración propia}
+\end{figure}
+
+Los patrones de diseño empleados se resumen en la Tabla \ref{tab:5.11}.
+
+{\small
+\begin{longtable}{|p{3.4cm}|p{4.6cm}|p{5.6cm}|}
+  \hline
+  \textbf{Patrón} & \textbf{Dónde se aplica} & \textbf{Motivo} \\ \hline
+  \endhead
+  Adaptador & \texttt{ITrackableProvider} y sus implementaciones &
+  Desacoplar la biblioteca de RA del resto de la aplicación. \\ \hline
+  Observador con canal de eventos & \texttt{TrackableEventChannelSO} &
+  Avisar la aparición o pérdida de un marcador sin que el emisor conozca a
+  los receptores. \\ \hline
+  Separación vista--controlador & Vistas de UI Toolkit y controladores de
+  lección & La vista solo pinta y emite eventos; no conoce la lógica de la
+  lección. \\ \hline
+  Máquina de estados & Fases de cada controlador de lección & Hacer explícito
+  el avance y habilitar en cada fase solo las acciones válidas. \\ \hline
+  Composición & Efecto de vidrio esmerilado & Combinar componentes
+  independientes en lugar de heredar de una clase base. \\ \hline
+  Plantilla (herencia) & Clase abstracta de las piezas del cuarto nivel &
+  Ofrecer una forma uniforme de ejecutar los métodos de cualquier pieza. \\ \hline
+  \noalign{\vspace{6pt}}
+  \caption{Patrones de diseño empleados en el prototipo con marcador.}
+  \label{tab:5.11} \\
+\end{longtable}
+}
+\vspace{-1.6em}
+\fuente{Elaboración propia}
+
+El canal de eventos se usó una sola vez, y de forma deliberada: el patrón
+solo aporta cuando hay más de un receptor o cuando emisor y receptor no deben
+conocerse, y eso ocurre únicamente en el punto donde la biblioteca de RA se
+comunica con la aplicación. Las demás interacciones (botones, avance de
+pasos, cambio de pestaña) son relaciones uno a uno dentro de una misma
+pantalla y se resolvieron con referencias directas. La Figura \ref{fig:5.5}
+muestra el recorrido de un aviso de seguimiento y la Figura \ref{fig:5.6},
+las fases por las que avanza la lección del primer nivel.
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{\input{Figures/cap5/flujo-seguimiento}}
+    \caption{Recorrido de un aviso de seguimiento, desde Vuforia hasta la
+    interfaz.}
+    \label{fig:5.5}
+    \fuente{Elaboración propia}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \input{Figures/cap5/fases-leccion}
+    \caption{Fases de la lección del primer nivel.}
+    \label{fig:5.6}
+    \fuente{Elaboración propia}
+\end{figure}
+
 \subsection{Diseño de Marcadores físicos}
+Los marcadores se diseñaron en Figma como ilustraciones planas, con trazos
+gruesos y colores sólidos, coherentes con el estilo sencillo del modelo
+tridimensional. Cada marcador representa la clase que el estudiante tiene
+entre manos: la tarjeta física cumple el papel de la clase y el modelo que
+aparece sobre ella, el del objeto. La Figura \ref{fig:5.7} muestra el
+conjunto final.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.15\textwidth}\centering
+        \includegraphics[width=\linewidth]{cap5/marcador-nivel1.jpg}\caption{Casa (N1)}\end{subfigure}\hfill
+    \begin{subfigure}[b]{0.15\textwidth}\centering
+        \includegraphics[width=\linewidth]{cap5/marcador-casa.jpg}\caption{Casa (N2--N4)}\end{subfigure}\hfill
+    \begin{subfigure}[b]{0.15\textwidth}\centering
+        \includegraphics[width=\linewidth]{cap5/marcador-roof.jpg}\caption{Techo}\end{subfigure}\hfill
+    \begin{subfigure}[b]{0.15\textwidth}\centering
+        \includegraphics[width=\linewidth]{cap5/marcador-walls.jpg}\caption{Pared}\end{subfigure}\hfill
+    \begin{subfigure}[b]{0.15\textwidth}\centering
+        \includegraphics[width=\linewidth]{cap5/marcador-window.jpg}\caption{Ventana}\end{subfigure}
+
+    \vspace{0.6em}
+    \begin{subfigure}[b]{0.15\textwidth}\centering
+        \includegraphics[width=\linewidth]{cap5/marcador-door.jpg}\caption{Puerta}\end{subfigure}\hspace{1.2em}
+    \begin{subfigure}[b]{0.15\textwidth}\centering
+        \includegraphics[width=\linewidth]{cap5/marcador-garage.jpg}\caption{Garaje}\end{subfigure}\hspace{1.2em}
+    \begin{subfigure}[b]{0.15\textwidth}\centering
+        \includegraphics[width=\linewidth]{cap5/marcador-bleachers.jpg}\caption{Grada}\end{subfigure}\hspace{1.2em}
+    \begin{subfigure}[b]{0.15\textwidth}\centering
+        \includegraphics[width=\linewidth]{cap5/marcador-spoothlight.jpg}\caption{Foco}\end{subfigure}
+    \caption{Marcadores del prototipo con marcador.}
+    \label{fig:5.7}
+    \fuente{Elaboración propia}
+\end{figure}
+
+El primer nivel utiliza un marcador propio, dibujado con líneas y con un foco
+en el interior de la casa. Se rediseñó en la tercera iteración, porque la
+versión anterior no transmitía la idea de que la lección consistía en
+encender y apagar la luz del modelo. Los niveles segundo y tercero comparten
+el marcador de la casa, y el cuarto nivel suma siete marcadores, uno por cada
+parte de la casa, para que el estudiante explore cada clase por separado.
+
+Vuforia analiza cada imagen y le asigna una valoración de una a cinco
+estrellas según la cantidad y la distribución de los rasgos que puede
+reconocer en ella; se recomienda aspirar a cuatro o cinco estrellas, aunque
+la valoración es una estimación y no garantiza el comportamiento real
+\parencite{VuforiaTargetRating2026}. La Tabla \ref{tab:5.12} presenta la
+valoración obtenida por cada marcador.
+
+{\small
+\begin{longtable}{|p{4.0cm}|p{3.5cm}|p{2.5cm}|}
+  \hline
+  \textbf{Marcador} & \textbf{Nivel} & \textbf{Valoración} \\ \hline
+  \endhead
+  Casa con foco & 1 & 4 de 5 \\ \hline
+  Casa & 2, 3 y 4 & 4 de 5 \\ \hline
+  Techo & 4 & 4 de 5 \\ \hline
+  Pared & 4 & 4 de 5 \\ \hline
+  Puerta & 4 & 4 de 5 \\ \hline
+  Garaje & 4 & 4 de 5 \\ \hline
+  Foco & 4 & 4 de 5 \\ \hline
+  Ventana & 4 & 3 de 5 \\ \hline
+  Grada & 4 & 3 de 5 \\ \hline
+  \noalign{\vspace{6pt}}
+  \caption{Valoración de los marcadores en Vuforia Engine.}
+  \label{tab:5.12} \\
+\end{longtable}
+}
+\vspace{-1.6em}
+\fuente{Elaboración propia a partir de la base de datos de Vuforia}
+
+Siete de los nueve marcadores alcanzaron la valoración recomendada. Aun así,
+en las pruebas el marcador del techo no llegaba a reconocerse y, en una
+ocasión, se confundió con el de la casa. Una explicación posible es que el
+marcador del techo reproduce casi exactamente la parte superior del marcador
+de la casa, de modo que sus rasgos no son distintivos frente a los de este.
+Esto sugiere que, además de la valoración individual, los marcadores que se
+usan juntos deben diferenciarse entre sí.
+
+Durante el desarrollo, los marcadores se imprimieron en cartulina, en
+tarjetas de aproximadamente 15 por 15 centímetros, siguiendo la
+recomendación de usar soportes rígidos y mates. Para las sesiones con
+estudiantes se imprimieron en un formato menor, doce por hoja, para reducir
+el costo de impresión. \pendiente{indicar el tamaño final de las tarjetas
+usadas en las sesiones con estudiantes}
+
+\subsection{Diseño de Interfaz y experiencia de usuario}
+Las pantallas se diseñaron en Figma antes de programarlas y se implementaron
+con UI Toolkit, que separa la estructura de cada pantalla, su apariencia y su
+lógica, y permite compartir una misma hoja de estilos entre todas ellas. Los
+criterios que guiaron el diseño fueron los siguientes:
+
+\begin{itemize}
+    \item \textbf{Orientación horizontal.} Toda la aplicación se usa con el
+          teléfono en horizontal, lo que deja espacio para el objeto en el
+          centro de la pantalla y para un panel lateral.
+    \item \textbf{Panel lateral con pestañas.} Cada nivel se organiza en tres
+          pestañas: lección, interacción y código. El panel ocupa un tercio
+          de la pantalla y puede plegarse para mirar el objeto sin
+          obstáculos.
+    \item \textbf{Un paso por pantalla.} Cada concepto se presenta en una
+          tarjeta breve con su botón de avance, para no saturar al
+          estudiante.
+    \item \textbf{Guía contextual.} La primera vez que se entra a un nivel,
+          una secuencia de indicaciones señala para qué sirve cada pestaña.
+          Además, un punto rojo y notas de ayuda indican cuándo hay algo
+          nuevo que hacer.
+    \item \textbf{Fondo de vidrio esmerilado.} Los paneles desenfocan el video
+          de la cámara que tienen detrás, para que el texto se lea sin perder
+          de vista el entorno.
+\end{itemize}
+
+La Figura \ref{fig:5.8} muestra la secuencia principal del primer nivel.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}\centering
+        \includegraphics[width=\linewidth]{cap5/figma-n1-clase.jpg}
+        \caption{La tarjeta física representa la clase}\end{subfigure}\hfill
+    \begin{subfigure}[b]{0.48\textwidth}\centering
+        \includegraphics[width=\linewidth]{cap5/figma-n1-objeto.jpg}
+        \caption{Al instanciar aparece el objeto}\end{subfigure}
+
+    \vspace{0.6em}
+    \begin{subfigure}[b]{0.48\textwidth}\centering
+        \includegraphics[width=\linewidth]{cap5/figma-n1-completar.jpg}
+        \caption{Ejercicio de completar el atributo}\end{subfigure}\hfill
+    \begin{subfigure}[b]{0.48\textwidth}\centering
+        \includegraphics[width=\linewidth]{cap5/figma-n1-metodo.jpg}
+        \caption{Ejecución de un método y su efecto}\end{subfigure}
+    \caption{Secuencia principal del primer nivel del prototipo con marcador
+    (diseño en Figma).}
+    \label{fig:5.8}
+    \fuente{Elaboración propia}
+\end{figure}
+
+El efecto de vidrio esmerilado no existe de forma nativa en UI Toolkit, por
+lo que se implementó un desenfoque propio que procesa la imagen de la cámara
+en cada cuadro. Este efecto tiene un costo de rendimiento considerable, que
+quedó registrado en la bitácora y que obligó a optimizar materiales y
+escenas antes de la sesión oficial.
+
+La interfaz evolucionó a lo largo de las iteraciones. La presentación
+inicial de varias pantallas se sustituyó por indicaciones superpuestas sobre
+la propia interfaz, y a cada nivel se le añadieron ejercicios de completar
+el código, que en las primeras versiones no existían
+(Figura \ref{fig:5.9}).
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}\centering
+        \includegraphics[width=\linewidth]{cap5/figma-n1-antes.jpg}
+        \caption{Versión anterior: solo explicación}\end{subfigure}\hfill
+    \begin{subfigure}[b]{0.48\textwidth}\centering
+        \includegraphics[width=\linewidth]{cap5/figma-n1-tooltip.jpg}
+        \caption{Versión final: indicaciones sobre la interfaz}\end{subfigure}
+    \caption{Evolución de la interfaz del primer nivel (diseños en Figma).}
+    \label{fig:5.9}
+    \fuente{Elaboración propia}
+\end{figure}
+
+\subsection{Modelado 3D e implementación de código}
+\subsubsection{Modelado 3D}
+El modelo tridimensional pasó por dos versiones. Desde el inicio se decidió
+usar un estilo de piezas de construcción, porque sus volúmenes simples y
+reconocibles facilitan separar el modelo en partes y asignar a cada una su
+propia clase.
+
+La primera versión partió de un modelo gratuito descargado de Sketchfab
+\parencite{Arrcaz2022}, que se adaptó en el editor de Unity para crear los
+prefabricados de cada nivel. Se descartó porque su diseño moderno y su
+cantidad de detalles hacían difícil leer la casa como un conjunto de partes
+simples.
+
+La versión final se construyó en BrickLink Studio a partir de un modelo de
+la galería de la comunidad \parencite{Kahrul2020}, que se modificó en dos
+iteraciones, cada una seguida de una revisión entre los autores. El criterio
+fue obtener una casa como la que dibuja un niño: paredes, un techo, una
+puerta y ventanas, sin elementos que distraigan. Se eliminaron las rejas de
+la entrada, una de las ventanas, la pared de dos tonos y el jardín; se
+completaron las paredes posteriores; se separó el garaje como un módulo
+independiente que puede ubicarse a la izquierda o a la derecha de la casa,
+lo que se aprovecha en el cuarto nivel; y se añadió un foco, necesario para
+la lección de encender y apagar la luz. La Figura \ref{fig:5.10} muestra el
+modelo de partida, las modificaciones marcadas y el resultado.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}\centering
+        \includegraphics[width=\linewidth]{cap5/modelo-base-bricklink.jpg}
+        \caption{Modelo de partida \parencite{Kahrul2020}}\end{subfigure}\hfill
+    \begin{subfigure}[b]{0.48\textwidth}\centering
+        \includegraphics[width=\linewidth]{cap5/modelo-base-anotado.jpg}
+        \caption{Partes marcadas para eliminar}\end{subfigure}
+
+    \vspace{0.6em}
+    \begin{subfigure}[b]{0.6\textwidth}\centering
+        \includegraphics[width=\linewidth]{cap5/modelo-final.jpg}
+        \caption{Modelo final, con el garaje como módulo independiente}\end{subfigure}
+    \caption{Modificación del modelo tridimensional de la casa.}
+    \label{fig:5.10}
+    \fuente{Elaboración propia a partir de \textcite{Kahrul2020}}
+\end{figure}
+
+Del modelo final se obtuvieron los prefabricados de cada nivel: la casa
+completa para los tres primeros y, para el cuarto, cada parte por separado
+(pared, techo, puerta, ventana, garaje, grada y foco), de modo que cada una
+pueda mostrarse sobre su propio marcador y animarse por separado.
+\pendiente{indicar el tiempo invertido en el modelado, si se registró}
+
+\subsubsection{Implementación de código}
+El desarrollo se realizó con ayuda del asistente de programación descrito en
+la sección de herramientas. A continuación se describen los mecanismos
+principales del prototipo.
+
+\textbf{Reconocimiento de marcadores.} \texttt{VuforiaTrackableProvider}
+localiza al iniciar todos los marcadores presentes en la escena y se
+suscribe a sus cambios de estado, de modo que agregar un marcador no
+requiere configuración manual. Un marcador se considera presente cuando
+Vuforia lo informa como seguido o como seguido de forma extendida; cualquier
+otro estado se traduce en un aviso de pérdida
+(Fragmento \ref{lst:5.2}).
+
+\begin{lstlisting}[caption={Traducción de los estados de Vuforia a avisos de la aplicación.}, label={lst:5.2}]
+private void ManejarCambioEstado(ObserverBehaviour observador, TargetStatus status)
+{
+    string id = observador.TargetName;
+    bool trackeado = status.Status == Status.TRACKED
+                  || status.Status == Status.EXTENDED_TRACKED;
+    if (trackeado)
+    {
+        observadoresActivos[id] = observador;
+        var info = new TrackableInfo(id, observador.transform.position,
+                                     observador.transform.rotation);
+        OnTrackableFound?.Invoke(info);
+    }
+    else if (observadoresActivos.Remove(id))
+    {
+        OnTrackableLost?.Invoke(new TrackableInfo(id,
+            observador.transform.position, observador.transform.rotation));
+    }
+}
+\end{lstlisting}
+
+\textbf{Pérdida del marcador.} Cuando el marcador sale de cuadro, el objeto
+se oculta y el panel se cierra, pero la lección recuerda en qué fase estaba
+y el estado del objeto, por ejemplo si la luz estaba encendida. Al volver a
+enfocar el marcador, el objeto reaparece y la lección continúa en el mismo
+punto. Se descartaron las dos alternativas: dejar el objeto visible sin
+marcador, porque queda flotando sin referencia, y reiniciar la lección en
+cada pérdida, porque cualquier movimiento leve de la cámara obligaría a
+repetir los pasos.
+
+\textbf{Lecciones.} Cada nivel tiene un controlador que avanza por fases
+(Figura \ref{fig:5.6}) y que decide qué mostrar en cada momento; la vista
+solo pinta lo que el controlador le indica y le comunica las acciones del
+estudiante. Los textos, las preguntas y los fragmentos de código de cada
+lección no están escritos en el código del programa: se guardan como datos
+editables, lo que permitió corregir la redacción de los conceptos sin
+recompilar la lógica.
+
+\textbf{Código resaltado.} El código de cada clase se divide en segmentos
+con un identificador. Cuando el estudiante ejecuta un método, se resalta el
+segmento correspondiente en la pestaña de código, de modo que la acción
+sobre el objeto y su implementación se ven juntas.
+
+\textbf{Registro de uso.} Para el análisis del estudio, la aplicación
+registra en el propio teléfono, nivel por nivel, métricas como el tiempo
+hasta ver el objeto, las pérdidas del marcador, las notas de ayuda
+consultadas, los aciertos y fallos en los ejercicios y la navegación entre
+pestañas, todas vinculadas al código SIS. Se prepararon cuatro vías para
+recoger estos registros: compartir el archivo desde el teléfono, un código
+QR leído por un mediador, un código QR con los datos en texto y el envío a un
+servidor en una red local. Las vías que dependían de una red resultaron
+inviables en el aula: no había internet, el punto de acceso de una
+computadora con Windows admite pocos dispositivos y tiene un alcance
+limitado, y no se consiguió un enrutador adecuado. Por ello, en las sesiones
+se usó la vía más simple: cada estudiante compartió su archivo de registro
+por una aplicación de mensajería.
+
+\textbf{Control de acceso.} Para que los estudiantes pudieran instalar la
+aplicación con anticipación sin usarla antes de la sesión, la aplicación
+solicita un código de acceso al iniciar, que se entregó en el aula. Después,
+pide el código SIS y una confirmación antes de guardarlo.
+
+\subsection{Pruebas técnicas e iteraciones}
+\subsubsection{Pruebas técnicas}
+Las pruebas se hicieron en tres niveles:
+
+\begin{itemize}
+    \item \textbf{En el editor.} La implementación simulada del seguimiento
+          permitió recorrer cada lección sin cámara ni marcador impreso.
+    \item \textbf{En dispositivo.} Cada compilación se instaló en dos
+          teléfonos: un POCO X7 Pro y un Honor 600e. La autora encargada de las pruebas
+          recorría los niveles y reportaba cada defecto con un mensaje de voz
+          que indicaba el nivel y la pantalla, cómo reproducirlo y cuál era
+          el comportamiento esperado.
+    \item \textbf{Con usuarios.} El tutor y la Mgs. Leticia Blanco revisaron
+          los avances en varias ocasiones, dos personas probaron la
+          aplicación de manera informal y, finalmente, se realizó una prueba
+          piloto con estudiantes el 22 de octubre de 2026.
+\end{itemize}
+
+Entre septiembre y octubre se registraron 51 reportes sobre el prototipo con
+marcador, que se concentraron en la revisión completa del 18 al 21 de
+octubre. La Tabla \ref{tab:5.13} los agrupa por categoría.
+
+{\small
+\begin{longtable}{|p{4.0cm}|p{1.4cm}|p{8.2cm}|}
+  \hline
+  \textbf{Categoría} & \textbf{Reportes} & \textbf{Ejemplo} \\ \hline
+  \endhead
+  Contenido & 12 & Textos que no coincidían con la versión revisada de los
+  conceptos. \\ \hline
+  Flujo de la lección & 10 & Era posible instanciar la casa sin haber leído
+  qué es un constructor. \\ \hline
+  Interfaz & 9 & Botones con el color o el texto incorrectos. \\ \hline
+  Estado del objeto 3D & 4 & La casa quedaba desarmada si se avanzaba
+  rápidamente en el cuarto nivel. \\ \hline
+  Guía & 4 & Una indicación aparecía antes de tiempo y permitía saltar
+  explicaciones. \\ \hline
+  Animación & 3 & Animaciones demasiado rápidas o que no se repetían. \\ \hline
+  Visual & 3 & Paredes transparentes en pantallas donde no correspondía. \\ \hline
+  Seguimiento y reconocimiento & 3 & El marcador del techo no se reconocía. \\ \hline
+  Retroalimentación & 2 & Una respuesta incorrecta no mostraba ningún
+  mensaje. \\ \hline
+  Interacción & 1 & Las opciones de un método quedaban visibles al usar
+  otro. \\ \hline
+  \noalign{\vspace{6pt}}
+  \caption{Reportes de defectos del prototipo con marcador, por categoría.}
+  \label{tab:5.13} \\
+\end{longtable}
+}
+\vspace{-1.6em}
+\fuente{Elaboración propia a partir de los reportes de prueba}
+
+Los defectos más numerosos fueron de contenido y de flujo de la lección, no
+de Realidad Aumentada: el reconocimiento de los marcadores funcionó de forma
+estable salvo en el caso del techo. La mayoría se corrigió en la compilación
+del 20 de octubre, y la versión entregada para la sesión oficial se probó
+completa el 29 de octubre.
+\pendiente{confirmar si quedó algún defecto sin corregir en la versión de la
+sesión oficial, por ejemplo el reconocimiento del marcador del techo}
+
+\subsubsection{Iteraciones}
+La Tabla \ref{tab:5.14} resume las iteraciones del prototipo. Sus fechas se
+reconstruyeron a partir de la bitácora de diseño, del historial del
+repositorio y de los mensajes intercambiados durante el desarrollo.
+
+{\small
+\begin{longtable}{|p{2.5cm}|p{11.1cm}|}
+  \hline
+  \textbf{Iteración} & \textbf{Cambios principales} \\ \hline
+  \endhead
+  1 \newline {\footnotesize 27 jul -- 11 ago} & Base técnica: proyecto en
+  Unity con Vuforia, interfaz con UI Toolkit, efecto de vidrio esmerilado,
+  portada, presentación y primer nivel. El plan contemplaba tres
+  niveles. \\ \hline
+  2 \newline {\footnotesize 11 ago -- 3 sep} & Se pasa a cuatro niveles; el
+  parámetro del constructor cambia de pisos a rotación y se añaden las
+  variables locales. Primera demostración al tutor (26 de agosto) y cambio
+  del modelo tridimensional (2 de septiembre). Revisión con el tutor y la
+  Mgs. Leticia Blanco (3 de septiembre). \\ \hline
+  3 \newline {\footnotesize 3 -- 25 sep} & Nuevo marcador del primer nivel,
+  código resaltado en las interacciones, identidad de los objetos, nuevo
+  contenido del cuarto nivel con la creación del garaje, ingreso con código
+  SIS, menú de niveles y salida con confirmación. \\ \hline
+  4 \newline {\footnotesize 25 sep -- 14 oct} & La presentación inicial se
+  sustituye por indicaciones sobre la interfaz, se añaden notas de ayuda y
+  se mejora la redacción. El 30 de septiembre el tutor aprueba el prototipo
+  con dos correcciones de conceptos. El 12 de octubre, la Mgs. Leticia Blanco observa que
+  abstracción y modularización están incompletas. \\ \hline
+  5 \newline {\footnotesize 14 -- 22 oct} & Se añaden ejercicios de completar
+  el código en todos los niveles, se reorganizan los temas de los niveles 2
+  a 4, se corrigen los defectos de la revisión completa y se incorpora el
+  registro de uso. Prueba piloto el 22 de octubre. \\ \hline
+  6 \newline {\footnotesize 22 -- 28 oct} & Se agrega el código de acceso y se
+  optimizan materiales y escenas para mejorar el rendimiento. Los efectos de
+  sonido que se habían planificado no llegaron a incorporarse. Versión final
+  para la sesión oficial del 31 de octubre. \\ \hline
+  \noalign{\vspace{6pt}}
+  \caption{Iteraciones del prototipo con marcador.}
+  \label{tab:5.14} \\
+\end{longtable}
+}
+\vspace{-1.6em}
+\fuente{Elaboración propia}
+
+La prueba piloto aportó dos ajustes para la sesión oficial: los estudiantes
+no alcanzaron a completar los cuatro niveles en el tiempo disponible, algo
+que no se repitió en la sesión oficial, y varias opiniones pidieron
+mayor fluidez, lo que motivó la optimización de rendimiento de la última
+iteración. Los resultados de ambas pruebas se analizan en el Capítulo 6.
+
+% ==========================================================================
+% ETAPA 3 — PENDIENTE DE REDACTAR
+% ==========================================================================
+\section{Desarrollo del Prototipo 2: Realidad Aumentada Sin Marcador}
+\subsection{Selección de librerías de desarrollo}
+\subsection{Requerimientos técnicos y Arquitectura del sistema}
 \subsection{Diseño de Interfaz y experiencia de usuario}
 \subsection{Modelado 3D e implementación de código}
 \subsection{Pruebas técnicas e iteraciones}

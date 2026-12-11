@@ -24,6 +24,36 @@
 \graphicspath{{Images/}}
 \usepackage{longtable}
 \usepackage{array}
+\usepackage{float}    % Permite fijar figuras con [H]
+
+% --- 4.1 DIAGRAMAS Y GRÁFICAS (Capítulo 5 en adelante) ---
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, shapes.multipart, fit, calc, babel}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+
+\usepackage{subcaption} % Subfiguras (a), (b)... dentro de una figura
+\usepackage{listings}   % Fragmentos de código
+\lstdefinestyle{codigo}{
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\bfseries,
+    commentstyle=\itshape\color{black!60},
+    stringstyle=\color{black!75},
+    numbers=left, numberstyle=\tiny\color{black!50}, numbersep=6pt,
+    frame=single, framerule=0.4pt, rulecolor=\color{black!40},
+    breaklines=true, columns=fullflexible, keepspaces=true,
+    showstringspaces=false, tabsize=4, xleftmargin=1.5em,
+    literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1
+}
+\lstset{language=[Sharp]C, style=codigo}
+\renewcommand{\lstlistingname}{Fragmento}
+\renewcommand{\lstlistlistingname}{Índice de fragmentos de código}
+
+% --- 4.2 COMANDOS PROPIOS ---
+% Línea de fuente bajo figuras y tablas: \fuente{Elaboración propia}
+\newcommand{\fuente}[1]{\par\vspace{-0.3em}{\centering\footnotesize Fuente: #1.\par}\vspace{0.8em}}
+% Marca visible de algo que falta completar: \pendiente{qué falta}
+\newcommand{\pendiente}[1]{\textcolor{red}{[PENDIENTE: #1]}}
 
 % --- 5. ÍNDICE Y PROFUNDIDAD DE SECCIONES ---
 \setcounter{secnumdepth}{4}

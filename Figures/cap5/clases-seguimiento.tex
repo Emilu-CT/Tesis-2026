@@ -1,0 +1,41 @@
+% Figura del Capítulo 5: diagrama de clases del núcleo de seguimiento (notación UML simplificada).
+\begin{tikzpicture}[
+    clase/.style={draw, rectangle split, rectangle split parts=2, rectangle split part fill={black!8,white},
+                  font=\scriptsize, align=left, text width=4.3cm, inner sep=3pt},
+    implementa/.style={-{Triangle[open, length=2.6mm]}, dashed},
+    usa/.style={-{Latex[length=2mm]}},
+    rotulo/.style={font=\scriptsize\itshape, fill=white, inner sep=1pt}
+]
+    \node[clase] (itp) {\centering\textit{\guillemotleft interfaz\guillemotright}\\ \textbf{ITrackableProvider}
+        \nodepart{second}
+        + TrackablesActivos\\
+        + OnTrackableFound(TrackableInfo)\\
+        + OnTrackableLost(TrackableInfo)\\
+        + ObtenerPosicionMundo(id)\\
+        + EstaActivo(id): bool};
+
+    \node[clase, below left=1.2cm and -1.4cm of itp] (vtp) {\centering\textbf{VuforiaTrackableProvider}
+        \nodepart{second} - observadoresActivos\\ - ManejarCambioEstado()};
+    \node[clase, below right=1.2cm and -1.4cm of itp] (ftp) {\centering\textbf{FakeTrackableProvider}
+        \nodepart{second} simula Found / Lost\\ (pruebas en el editor)};
+
+    \node[clase, right=1.0cm of itp] (pue) {\centering\textbf{PuenteTrackableChannel}
+        \nodepart{second} - provider: ITrackableProvider\\ - canal: TrackableEventChannelSO};
+    \node[clase, below=2.6cm of pue] (can) {\centering\textit{\guillemotleft ScriptableObject\guillemotright}\\ \textbf{TrackableEventChannelSO}
+        \nodepart{second} + OnTrackableEncontrado\\ + OnTrackablePerdido};
+    \node[clase, below=0.9cm of can] (tar) {\centering\textbf{ControladorTargetCasa}
+        \nodepart{second} filtra el canal por identificador};
+    \node[clase, left=1.0cm of tar] (lec) {\centering\textbf{ControladorLeccionNivelN}
+        \nodepart{second} - fase: Fase\\ orquesta la lección};
+    \node[clase, left=1.0cm of lec] (vis) {\centering\textbf{VistaPanelLeccionN}
+        \nodepart{second} métodos de pintado\\ eventos de intención};
+
+    \draw[implementa] (vtp.north) -- (itp.south -| vtp.north);
+    \draw[implementa] (ftp.north) -- (itp.south -| ftp.north);
+    \draw[usa] (pue.west) -- node[rotulo, above] {escucha} (itp.east);
+    \draw[usa] (pue.south) -- node[rotulo, right] {publica} (can.north);
+    \draw[usa] (tar.north) -- node[rotulo, right] {se suscribe} (can.south);
+    \draw[usa] (tar.west) -- node[rotulo, above] {avisa} (lec.east);
+    \draw[usa] ([yshift=4pt]lec.west) -- node[rotulo, above] {pinta} ([yshift=4pt]vis.east);
+    \draw[usa, dashed] ([yshift=-4pt]vis.east) -- node[rotulo, below] {eventos} ([yshift=-4pt]lec.west);
+\end{tikzpicture}
