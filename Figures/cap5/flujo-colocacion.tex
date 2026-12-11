@@ -1,0 +1,22 @@
+% Figura del Capítulo 5: flujo de colocación de un objeto en el prototipo sin marcador.
+\begin{tikzpicture}[
+    estado/.style={draw, rounded corners=6pt, minimum height=1.0cm, text width=2.6cm,
+                   align=center, font=\small, fill=black!6},
+    flecha/.style={-{Latex[length=2mm]}, thick},
+    rotulo/.style={font=\scriptsize, align=center}
+]
+    \node[estado] (buscar) {Buscando\\superficie};
+    \node[estado, right=1.3cm of buscar] (lista) {Superficie\\detectada};
+    \node[estado, right=1.3cm of lista] (arrastre) {Arrastrando\\la clase};
+    \node[estado, below=1.7cm of arrastre, fill=black!14] (anclado) {Objeto anclado\\a la superficie};
+    \node[estado, below=1.7cm of lista] (fallida) {Colocación\\fallida};
+    \node[estado, below=1.7cm of buscar] (oculto) {Objeto oculto,\\progreso conservado};
+
+    \draw[flecha] (buscar) -- node[rotulo, above] {plano horizontal\\$\geq 0{,}04\ \mathrm{m}^2$} (lista);
+    \draw[flecha] (lista) -- node[rotulo, above] {toca una ficha\\de «Tus clases»} (arrastre);
+    \draw[flecha] (arrastre) -- node[rotulo, right] {suelta sobre\\el plano} (anclado);
+    \draw[flecha] (arrastre) -- node[rotulo, sloped, above] {suelta fuera} (fallida);
+    \draw[flecha] (fallida) -- node[rotulo, right] {vuelve a\\intentar} (lista);
+    \draw[flecha] (anclado.south) -- ++(0,-0.5) -| node[rotulo, pos=0.25, below] {el ancla pierde el seguimiento} (oculto.south);
+    \draw[flecha, dashed] (oculto) -- node[rotulo, left] {lo recupera} (buscar);
+\end{tikzpicture}

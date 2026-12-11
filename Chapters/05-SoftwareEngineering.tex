@@ -15,7 +15,7 @@
 % ESTADO DEL CAPÍTULO (16-nov-2026)
 %   Etapa 1 (redactada): introducción, 5.1, 5.2 y 5.3.
 %   Etapa 2 (redactada el 10-dic): 5.4 Prototipo 1, con marcador.
-%   Etapa 3 (pendiente): 5.5 Prototipo 2, sin marcador.
+%   Etapa 3 (redactada el 10-dic): 5.5 Prototipo 2, sin marcador.
 % Este archivo todavía no se compiló: revisar figuras TikZ y tablas al hacerlo.
 % Lo que falta completar está marcado con \pendiente{...} y sale en rojo.
 % ==========================================================================
@@ -1215,11 +1215,421 @@ mayor fluidez, lo que motivó la optimización de rendimiento de la última
 iteración. Los resultados de ambas pruebas se analizan en el Capítulo 6.
 
 % ==========================================================================
-% ETAPA 3 — PENDIENTE DE REDACTAR
+% ETAPA 3 — Prototipo 2, sin marcador (redactada el 10-dic-2026)
+% Fuentes: código y escenas de Markerless, 01-Tecnologias-Markerless.md,
+% historial de git y Bugs/Bitacora-Bugs.docx (chat de desarrollo transcrito).
 % ==========================================================================
 \section{Desarrollo del Prototipo 2: Realidad Aumentada Sin Marcador}
+El segundo prototipo, \textit{ARCode Vision}, se desarrolló entre mediados
+de octubre y finales de octubre de 2026. No es una copia del primero, sino
+un proyecto de Unity nuevo que reutiliza todo lo que no depende de Vuforia:
+la interfaz y su sistema de diseño, el contenido de las lecciones, el modelo
+tridimensional, la lógica de los niveles y el registro de uso. Lo que cambia
+es la forma de ubicar el objeto en el espacio: en lugar de aparecer sobre una
+tarjeta impresa, la casa se coloca sobre una superficie del entorno que la
+aplicación detecta con la cámara. Esta sección describe solo lo que difiere
+del primer prototipo.
+
+El diseño de los cuatro niveles adaptados a la colocación sobre superficies
+se completó el 16 de octubre y la primera compilación se probó el 17. Que el
+prototipo pudiera construirse en ese plazo se debió a la decisión de aislar
+la biblioteca de Realidad Aumentada en el primer prototipo: bastó con
+reemplazar la pieza que detecta el objeto y añadir los componentes propios
+de la colocación.
+
 \subsection{Selección de librerías de desarrollo}
+La Tabla \ref{tab:5.15} presenta las librerías del prototipo. Las razones
+para elegir AR Foundation con ARCore frente a las demás opciones se
+expusieron en la Tabla \ref{tab:5.6}. Google recomienda usar la misma versión
+menor de AR Foundation y de su complemento de ARCore para evitar
+incompatibilidades \parencite{GoogleARF2026}, y así se hizo.
+
+{\small
+\begin{longtable}{|p{4.1cm}|p{1.9cm}|p{7.6cm}|}
+  \hline
+  \textbf{Librería o paquete} & \textbf{Versión} & \textbf{Función en el prototipo} \\ \hline
+  \endhead
+
+  AR Foundation & 6.5.0 & Interfaz de Unity para la Realidad Aumentada:
+  detección de planos, lanzamiento de rayos contra ellos y anclas
+  \parencite{UnityARFoundation2026}. \\ \hline
+
+  ARCore XR Plugin & 6.5.0 & Implementación de AR Foundation sobre ARCore, la
+  plataforma de Google, en Android \parencite{UnityARCore2026}. \\ \hline
+
+  XR Interaction Toolkit & 3.5.1 & Incluido por la plantilla de Realidad
+  Aumentada móvil de Unity, a partir de la cual se creó el proyecto. \\ \hline
+
+  XR Plug-in Management & 4.5.4 & Inicialización de ARCore al arrancar la
+  aplicación. \\ \hline
+
+  Input System & 1.19.0 & Lectura de los toques en pantalla; su modo de
+  toques múltiples permite reconocer los gestos de dos dedos. \\ \hline
+
+  Universal Render Pipeline & 17.5.0 & Igual que en el primer prototipo, más
+  el componente que dibuja la imagen de la cámara como fondo. \\ \hline
+
+  UI Toolkit & módulo de Unity & Igual que en el primer prototipo. \\ \hline
+
+  \noalign{\vspace{6pt}}
+  \caption{Librerías y paquetes del prototipo sin marcador.}
+  \label{tab:5.15} \\
+\end{longtable}
+}
+\vspace{-1.6em}
+\fuente{Elaboración propia}
+
+La dependencia de ARCore implica dos requisitos que el primer prototipo no
+tenía: el teléfono debe figurar entre los dispositivos certificados por
+Google \parencite{GoogleARCoreDevices2026} y debe tener instalados los
+Servicios de Google Play para Realidad Aumentada. Por ello la versión mínima
+de Android es la 11, frente a la 10 del primer prototipo. ARCore se
+configuró como opcional, de modo que la aplicación puede instalarse en
+cualquier teléfono y registra si el dispositivo es compatible; así, un mal
+resultado causado por el teléfono puede distinguirse de uno causado por la
+modalidad de anclaje.
+
 \subsection{Requerimientos técnicos y Arquitectura del sistema}
+\subsubsection{Requerimientos}
+Los requerimientos del primer prototipo se mantienen, salvo el RF01 y el
+RF10, que se refieren al marcador. Para sustituir lo que el marcador hacía
+(ubicar el objeto, avisar su presencia o ausencia, distinguir las clases del
+cuarto nivel y representar la clase como algo físico) se definieron los
+requerimientos de la Tabla \ref{tab:5.16}.
+
+{\small
+\begin{longtable}{|p{1.5cm}|p{12.1cm}|}
+  \hline
+  \textbf{Código} & \textbf{Requerimiento} \\ \hline
+  \endhead
+  RF13 & Detectar una superficie horizontal, como una mesa o el piso, e
+  indicar al estudiante que ya fue reconocida. \\ \hline
+  RF14 & Previsualizar el objeto sobre la superficie antes de colocarlo. \\ \hline
+  RF15 & Colocar el objeto y anclarlo, de modo que no se desplace al mover
+  el teléfono. \\ \hline
+  RF16 & Permitir girar, escalar y elevar el objeto colocado con gestos de dos
+  dedos. \\ \hline
+  RF17 & Permitir varias instancias sobre la misma superficie, hasta cinco, en
+  el segundo nivel. \\ \hline
+  RF18 & Presentar las ocho clases del cuarto nivel sin marcadores, mediante
+  fichas que el estudiante arrastra a la superficie. \\ \hline
+  RF19 & Conservar el progreso de la lección cuando se pierde el seguimiento
+  del objeto. \\ \hline
+  RNF07 & Funcionar en teléfonos con Android 11 o superior certificados para
+  ARCore. \\ \hline
+  RNF08 & Entregar la imagen de la cámara al efecto de vidrio esmerilado de la
+  interfaz. \\ \hline
+  \noalign{\vspace{6pt}}
+  \caption{Requerimientos propios del prototipo sin marcador.}
+  \label{tab:5.16} \\
+\end{longtable}
+}
+\vspace{-1.6em}
+\fuente{Elaboración propia}
+
+\subsubsection{Arquitectura}
+La arquitectura por capas de la Figura \ref{fig:5.3} se mantiene. La
+Tabla \ref{tab:5.17} indica qué componentes se reemplazaron y cuáles se
+añadieron; el resto del código se reutilizó. En total, el prototipo tiene
+76 archivos de código en C\#, doce más que el primero.
+
+{\small
+\begin{longtable}{|p{4.2cm}|p{3.6cm}|p{5.8cm}|}
+  \hline
+  \textbf{Componente} & \textbf{Reemplaza a} & \textbf{Función} \\ \hline
+  \endhead
+  \texttt{ColocacionTrackable\-Provider} & \texttt{VuforiaTrackable\-Provider} &
+  Implementa \texttt{ITrackableProvider} sobre anclas: avisa la aparición del
+  objeto al colocarlo y su pérdida cuando el ancla deja de seguirse. \\ \hline
+  \texttt{FuenteCamaraAR} & \texttt{FuenteCamaraVuforia} & Entrega la imagen de
+  la cámara al efecto de vidrio esmerilado. \\ \hline
+  \texttt{DetectorSuperficie} & -- & Elige la superficie sobre la que se
+  colocará el objeto. \\ \hline
+  \texttt{ArrastreDeClase} & -- & Gestiona el arrastre de una ficha de clase y
+  la colocación del objeto al soltarla. \\ \hline
+  \texttt{FantasmaClase} & -- & Muestra la previsualización translúcida que
+  sigue al dedo durante el arrastre. \\ \hline
+  \texttt{GestosCasa} & -- & Interpreta los gestos de dos dedos sobre el
+  objeto colocado. \\ \hline
+  \texttt{VisualizadorOndas} & -- & Dibuja ondas concéntricas sobre la
+  superficie mientras se reconoce. \\ \hline
+  \texttt{MedidasCasa} & -- & Define en un único lugar la escala del modelo
+  en el mundo real. \\ \hline
+  \texttt{InformeArcore} & -- & Registra si el teléfono es compatible con
+  ARCore. \\ \hline
+  \noalign{\vspace{6pt}}
+  \caption{Componentes reemplazados y añadidos en el prototipo sin marcador.}
+  \label{tab:5.17} \\
+\end{longtable}
+}
+\vspace{-1.6em}
+\fuente{Elaboración propia}
+
+Gracias a \texttt{ColocacionTrackableProvider}, las lecciones siguen
+recibiendo los mismos avisos de presencia y pérdida que en el primer
+prototipo; lo único que cambia es el momento en que se producen. La
+Figura \ref{fig:5.11} muestra el flujo de colocación que sustituye al gesto
+de apuntar a la tarjeta.
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{\input{Figures/cap5/flujo-colocacion}}
+    \caption{Flujo de colocación de un objeto en el prototipo sin marcador.}
+    \label{fig:5.11}
+    \fuente{Elaboración propia}
+\end{figure}
+
 \subsection{Diseño de Interfaz y experiencia de usuario}
+El sistema de diseño del primer prototipo se reutilizó por completo: los
+estilos, los íconos, el panel con pestañas, las indicaciones y el vidrio
+esmerilado. La adaptación consistió en resolver, con elementos de interfaz,
+lo que antes resolvía la tarjeta física:
+
+\begin{itemize}
+    \item \textbf{Indicar que la superficie fue reconocida.} Unas ondas
+          concéntricas laten sobre la superficie detectada. Cumplen la
+          función de la indicación «apunta a tu marcador» del primer
+          prototipo.
+    \item \textbf{Representar la clase.} Se añadió una pestaña, «Tus clases»,
+          con una ficha por cada clase disponible. Para instanciar, el
+          estudiante arrastra la ficha hasta la superficie. Así se conserva
+          la metáfora de la clase como plantilla y del objeto como lo que
+          nace de ella, aunque la plantilla ya no sea una tarjeta impresa.
+    \item \textbf{Mostrar dónde quedará el objeto.} Mientras se arrastra, una
+          versión translúcida de la casa sigue al dedo sobre la superficie y
+          desaparece si el dedo sale de ella, para no sugerir que se puede
+          soltar en el aire.
+    \item \textbf{Manipular el objeto.} Con dos dedos, el estudiante puede
+          escalar la casa con el gesto de pellizco, elevarla sobre la
+          superficie moviendo ambos dedos hacia arriba y girarla como un
+          volante.
+\end{itemize}
+
+La Figura \ref{fig:5.12} muestra la colocación del objeto en el primer nivel.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}\centering
+        \includegraphics[width=\linewidth]{cap5/figma-sm-superficie.jpg}
+        \caption{Superficie reconocida}\end{subfigure}\hfill
+    \begin{subfigure}[b]{0.48\textwidth}\centering
+        \includegraphics[width=\linewidth]{cap5/figma-sm-arrastre.jpg}
+        \caption{Arrastre de la ficha de la clase}\end{subfigure}
+
+    \vspace{0.6em}
+    \begin{subfigure}[b]{0.48\textwidth}\centering
+        \includegraphics[width=\linewidth]{cap5/figma-sm-fantasma.jpg}
+        \caption{Previsualización durante el arrastre}\end{subfigure}\hfill
+    \begin{subfigure}[b]{0.48\textwidth}\centering
+        \includegraphics[width=\linewidth]{cap5/figma-sm-colocada.jpg}
+        \caption{Objeto colocado}\end{subfigure}
+    \caption{Colocación del objeto en el primer nivel del prototipo sin
+    marcador (diseño en Figma).}
+    \label{fig:5.12}
+    \fuente{Elaboración propia}
+\end{figure}
+
+El cambio más profundo se produjo en el cuarto nivel. Con marcadores, el
+estudiante solo podía ver una pieza a la vez, porque cada una dependía de su
+tarjeta. Sin marcadores, las ocho clases están disponibles en «Tus clases»,
+varias piezas pueden convivir sobre la superficie y se eligen tocándolas
+(Figura \ref{fig:5.13}). Esto hace más visible la idea de que la casa está
+compuesta por objetos de otras clases.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}\centering
+        \includegraphics[width=\linewidth]{cap5/figma-sm-tusclases.jpg}
+        \caption{Las clases del cuarto nivel en «Tus clases»}\end{subfigure}\hfill
+    \begin{subfigure}[b]{0.48\textwidth}\centering
+        \includegraphics[width=\linewidth]{cap5/figma-sm-piezas.jpg}
+        \caption{Piezas de la casa sobre la superficie}\end{subfigure}
+    \caption{Cuarto nivel del prototipo sin marcador (diseño en Figma).}
+    \label{fig:5.13}
+    \fuente{Elaboración propia}
+\end{figure}
+
+Dos decisiones de interacción se tomaron al probar las primeras
+compilaciones. La primera fue el tamaño: a escala real el modelo mide más de
+catorce metros de ancho, de modo que había que fijar una escala para el aula.
+Se buscó que la casa cupiera sobre una mesa; aparece con unos catorce
+centímetros de ancho y el estudiante puede ampliarla hasta cuatro veces o
+reducirla hasta el 40~\%. La segunda fue que la casa se instancie al soltar
+la ficha, sin un botón adicional, y que el tamaño se ajuste después con el
+gesto de pellizco.
+
 \subsection{Modelado 3D e implementación de código}
+\subsubsection{Modelado 3D}
+Se reutilizó el modelo tridimensional del primer prototipo. Para cada nivel
+se prepararon dos variantes de la casa: la que se instancia y su versión
+translúcida para la previsualización. En el cuarto nivel se creó, además, una
+versión de cada pieza para colocarla desde «Tus clases». Como en este
+prototipo el objeto no hereda la escala de un marcador, la escala del modelo
+en el mundo real se definió en un único lugar del código, para que la
+previsualización y el objeto colocado tengan siempre el mismo tamaño.
+
+\subsubsection{Implementación de código}
+\textbf{Selección de la superficie.} AR Foundation detecta y actualiza los
+planos del entorno de forma continua. \texttt{DetectorSuperficie} recorre
+todos los planos cada vez que cambian, descarta los que no son horizontales
+y los menores de 0,04~m\textsuperscript{2}, que suelen ser fragmentos todavía
+inestables, y elige el de mayor área (Fragmento \ref{lst:5.3}). Se recorre la
+lista completa porque un plano puede crecer hasta ser el mayor sin que se
+notifique como nuevo, y porque el plano elegido puede desaparecer cuando
+ARCore fusiona dos planos.
+
+\begin{lstlisting}[caption={Elección de la superficie principal.}, label={lst:5.3}]
+private void Reevaluar()
+{
+    var anterior = Principal;
+    ARPlane mejor = null;
+    float mejorArea = areaMinima;           // 0,04 m2
+    foreach (var plano in planos.trackables)
+    {
+        if (plano.alignment != PlaneAlignment.HorizontalUp) continue;
+        float area = plano.size.x * plano.size.y;
+        if (area < mejorArea) continue;
+        mejorArea = area;
+        mejor = plano;
+    }
+    Principal = mejor;
+    if (anterior == null && Principal != null) OnSuperficieEncontrada?.Invoke();
+    else if (anterior != null && Principal == null) OnSuperficiePerdida?.Invoke();
+}
+\end{lstlisting}
+
+\textbf{Colocación y anclaje.} Durante el arrastre, en cada cuadro se lanza
+un rayo desde la posición del dedo contra los planos detectados. Si el rayo
+impacta, la previsualización se ubica en ese punto. Al soltar sobre un
+plano, se crea un ancla unida a él y el objeto se instancia como hijo del
+ancla, lo que evita que se desplace cuando ARCore corrige su estimación del
+entorno. Soltar fuera de un plano se registra como colocación fallida, una de
+las métricas del estudio.
+
+\textbf{Pérdida del seguimiento.} \texttt{ColocacionTrackableProvider}
+consulta en cada cuadro si el ancla sigue siendo seguida, porque AR
+Foundation no avisa cuando pasa a un seguimiento limitado. Cuando lo pierde,
+emite el mismo aviso de pérdida que emitía el marcador, y la lección oculta
+el objeto y conserva su estado, igual que en el primer prototipo.
+
+\textbf{Gestos.} Atender a la vez el escalado, la elevación y el giro hacía
+temblar el objeto, porque al pellizcar los dedos casi siempre se desplazan un
+poco. Por eso \texttt{GestosCasa} decide un solo gesto por vez: mide cuánto
+cambió la separación de los dedos, su altura media y el ángulo de la recta
+que los une, normaliza cada cambio con su propio umbral (el 2~\% de la altura
+de la pantalla para escalar y elevar, y 8 grados para girar) y elige el que
+más haya superado su umbral, que se mantiene hasta levantar un dedo. La
+escala se limita entre 0,4 y 4 veces el tamaño inicial y la elevación, a
+80~cm sobre la superficie. Los gestos que empiezan sobre el panel de la
+interfaz se ignoran.
+
+\textbf{Imagen de la cámara para el vidrio esmerilado.} En Android, ARCore
+entrega la imagen de la cámara como una textura externa que un sombreador
+corriente no puede leer, por lo que el efecto de desenfoque procesaba datos
+inválidos. \texttt{FuenteCamaraAR} copia esa imagen a una textura propia
+usando el mismo material con el que AR Foundation dibuja el fondo, que sí
+sabe leerla y además la orienta según la pantalla.
+
 \subsection{Pruebas técnicas e iteraciones}
+\subsubsection{Pruebas técnicas}
+Además de los niveles, el proyecto incluye dos escenas de prueba: una que
+verifica que ARCore arranca y detecta planos, y otra que permite colocar un
+objeto sobre el plano detectado. Con ellas se aislaron los problemas de la
+Realidad Aumentada de los de las lecciones.
+
+La primera dificultad fue de compatibilidad. En el teléfono de la autora
+encargada de las pruebas, un Honor 600e, la aplicación no detectaba ninguna
+superficie. Se probaron cinco compilaciones de diagnóstico en tres modos de
+configuración, y se evaluó una biblioteca alternativa con versión gratuita,
+que tampoco funcionó en ese teléfono. Se concluyó que el modelo no estaba
+certificado para ARCore y que el problema no era del prototipo: en otro
+teléfono la detección funcionó con normalidad. Por ello se mantuvo AR
+Foundation y las pruebas del prototipo sin marcador se hicieron en el POCO
+X7 Pro y en un teléfono prestado.
+
+En la prueba informal previa al piloto se registraron dos observaciones
+propias de este prototipo: el campo de visión resultaba limitado, porque la
+imagen de la cámara se ampliaba hasta ocupar todo el ancho de la pantalla,
+lo que obligaba a alejarse de la mesa para colocar la casa; y, al interponer
+un objeto entre el teléfono y la casa, esta se perdía sin una forma directa
+de volver a ubicarla.
+\pendiente{indicar si estas dos observaciones se corrigieron antes de la
+sesión oficial}
+
+Las pruebas también dejaron una lección sobre el registro de uso: los
+eventos de pérdida del seguimiento solo quedaron instrumentados en el primer
+nivel de este prototipo, por lo que en los demás niveles esa métrica no
+pudo medirse.
+
+\subsubsection{Iteraciones}
+El prototipo heredó las iteraciones de diseño del primero, de modo que su
+desarrollo consistió en una sola etapa de adaptación, con compilaciones
+sucesivas probadas casi a diario (Tabla \ref{tab:5.18}).
+
+{\small
+\begin{longtable}{|p{2.4cm}|p{11.2cm}|}
+  \hline
+  \textbf{Fecha} & \textbf{Avance} \\ \hline
+  \endhead
+  16 oct & Se completa el diseño de los cuatro niveles adaptados a la
+  colocación sobre superficies. \\ \hline
+  17 -- 18 oct & Primera compilación y escenas de prueba. Diagnóstico de
+  compatibilidad con ARCore y evaluación de una biblioteca alternativa. \\ \hline
+  19 oct & Se definen el tamaño de la casa, la instanciación al soltar la
+  ficha y el escalado con el gesto de pellizco. \\ \hline
+  19 -- 21 oct & Se adaptan los niveles uno a cuatro, con compilaciones
+  sucesivas. \\ \hline
+  21 oct & Prueba informal con observaciones sobre el campo de visión y la
+  pérdida del objeto. \\ \hline
+  22 oct & Prueba piloto. \\ \hline
+  25 -- 28 oct & Ajustes de interfaz y de rendimiento, y código de
+  acceso. \\ \hline
+  31 oct & Sesión oficial. \\ \hline
+  \noalign{\vspace{6pt}}
+  \caption{Desarrollo del prototipo sin marcador.}
+  \label{tab:5.18} \\
+\end{longtable}
+}
+\vspace{-1.6em}
+\fuente{Elaboración propia}
+
+Para la sesión oficial, la compatibilidad con ARCore se usó como criterio
+práctico de asignación: quien podía instalar los Servicios de Google Play
+para Realidad Aumentada usó este prototipo y quien no, el prototipo con
+marcador.
+
+\subsection{Comparación de los dos prototipos}
+La Tabla \ref{tab:5.19} resume las diferencias técnicas entre ambos
+prototipos. Su efecto sobre la asimilación de los conceptos y sobre la
+experiencia de los estudiantes se analiza en el Capítulo 6.
+
+{\small
+\begin{longtable}{|p{3.6cm}|p{5.0cm}|p{5.0cm}|}
+  \hline
+  \textbf{Aspecto} & \textbf{ARCode Frame (con marcador)} &
+  \textbf{ARCode Vision (sin marcador)} \\ \hline
+  \endhead
+  Biblioteca de RA & Vuforia Engine & AR Foundation con ARCore \\ \hline
+  Ubicación del objeto & Sobre la tarjeta impresa & Sobre una superficie
+  detectada \\ \hline
+  Inicio de la interacción & Enfocar la tarjeta & Detectar la superficie y
+  arrastrar la ficha de la clase \\ \hline
+  Representación de la clase & Tarjeta física & Ficha virtual en «Tus
+  clases» \\ \hline
+  Cuarto nivel & Una pieza por vez, una tarjeta por clase & Varias piezas a la
+  vez sobre la superficie \\ \hline
+  Manipulación del objeto & Moviendo la tarjeta o el teléfono & Gestos para
+  girar, escalar y elevar \\ \hline
+  Material necesario & Nueve tarjetas impresas & Ninguno \\ \hline
+  Requisitos del teléfono & Android 10 o superior & Android 11 o superior y
+  certificación de ARCore \\ \hline
+  Archivos de código & 64 & 76 \\ \hline
+  Tiempo de desarrollo & Unos tres meses, incluidas las iteraciones de
+  diseño & Unas dos semanas, sobre la base del primero \\ \hline
+  \noalign{\vspace{6pt}}
+  \caption{Comparación técnica de los dos prototipos.}
+  \label{tab:5.19} \\
+\end{longtable}
+}
+\vspace{-1.6em}
+\fuente{Elaboración propia}
